@@ -1,0 +1,2708 @@
+<!DOCTYPE html>
+<html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ays. notlar — Türkçe Dikte Destekli Cornell Not Defteri</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Lora:ital,wght@0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #FAF8F5;
+      --paper-card: #FFFFFF;
+      --ink: #1C1917;
+      --ink-muted: #57534E;
+      --accent: #B45309;
+      --accent-soft: #FEF3C7;
+      --line: #E7E5E4;
+      --cue-bg: #F5F2EC;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+    }
+
+    .font-serif-title {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    /* Subtle notebook ruled lines option */
+    .ruled-lines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        #F0ECE6 27px,
+        #F0ECE6 28px
+      );
+      line-height: 28px;
+      padding-top: 4px;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    textarea:focus, input:focus {
+      outline: none;
+    }
+
+    .rich-editor:focus {
+      outline: none;
+    }
+    .rich-editor:empty::before {
+      content: attr(data-placeholder);
+      color: #A8A29E;
+      pointer-events: none;
+      white-space: pre-wrap;
+    }
+    .rich-editor mark {
+      background-color: #FEF08A;
+      color: #1C1917;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* Study mode blur */
+    .study-blurred {
+      filter: blur(7px);
+      user-select: none;
+      transition: filter 0.25s ease;
+    }
+
+    .study-blurred:hover {
+      filter: blur(4px);
+    }
+
+    /* Mic pulse animation */
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+
+    .mic-recording {
+      animation: micPulse 1.5s infinite;
+    }
+
+    /* Print styling for authentic Cornell A4 sheet */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-sheet {
+        box-shadow: none !important;
+        border: 1.5px solid #1C1917 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .study-blurred {
+        filter: none !important;
+      }
+      textarea {
+        border: none !important;
+        resize: none !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+    }
+
+    /* Optional Dark Mode (default remains warm light mode) */
+    body.dark-mode {
+      background-color: #141210;
+      color: #F5F5F4;
+    }
+    body.dark-mode header {
+      background-color: rgba(28, 25, 23, 0.95) !important;
+      border-color: #3F3A36 !important;
+    }
+    body.dark-mode .print-sheet,
+    body.dark-mode #notesSidebar,
+    body.dark-mode #deleteModal > div,
+    body.dark-mode #tabAudioModal > div {
+      background-color: #1C1917 !important;
+      border-color: #44403C !important;
+      color: #F5F5F4 !important;
+    }
+    body.dark-mode .print-sheet > div:first-child {
+      background-color: #231F1D !important;
+      border-color: #44403C !important;
+    }
+    body.dark-mode #cornellEditorGrid {
+      border-color: #44403C !important;
+    }
+    body.dark-mode #cornellEditorGrid > section:first-child {
+      background-color: #231F1D !important;
+      border-color: #44403C !important;
+    }
+    body.dark-mode #cornellEditorGrid > section:nth-child(2) {
+      background-color: #1C1917 !important;
+    }
+    body.dark-mode #summarySection {
+      background-color: #211D1A !important;
+    }
+    body.dark-mode .ruled-lines {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        #2E2A27 27px,
+        #2E2A27 28px
+      );
+    }
+    body.dark-mode textarea,
+    body.dark-mode input:not([type="checkbox"]),
+    body.dark-mode select {
+      color: #F5F5F4 !important;
+    }
+    body.dark-mode input[type="date"],
+    body.dark-mode #noteSubject,
+    body.dark-mode #searchNotesInput {
+      background-color: #292524 !important;
+      border-color: #44403C !important;
+    }
+    body.dark-mode h1, body.dark-mode h2, body.dark-mode h3,
+    body.dark-mode .text-stone-900, body.dark-mode .text-stone-800 {
+      color: #F5F5F4 !important;
+    }
+    body.dark-mode .text-stone-700, body.dark-mode .text-stone-600 {
+      color: #D6D3D1 !important;
+    }
+    body.dark-mode .text-stone-500, body.dark-mode .text-stone-400 {
+      color: #A8A29E !important;
+    }
+    body.dark-mode .bg-white:not(#micToggleBtn) {
+      background-color: #292524 !important;
+      border-color: #44403C !important;
+    }
+    body.dark-mode .bg-stone-100 {
+      background-color: #292524 !important;
+      border-color: #44403C !important;
+    }
+    body.dark-mode #cornellTablePreview {
+      background-color: #1C1917 !important;
+    }
+    body.dark-mode #cornellTablePreview td {
+      border-color: #44403C !important;
+      color: #E7E5E4 !important;
+    }
+    body.dark-mode #cornellTablePreview td:first-child {
+      background-color: #231F1D !important;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.top-0{top:0px}.top-20{top:5rem}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.ml-1{margin-left:0.25rem}.mr-1{margin-right:0.25rem}.mr-1\.5{margin-right:0.375rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-7{height:1.75rem}.max-h-\[55vh\]{max-height:55vh}.min-h-\[200px\]{min-height:200px}.min-h-\[340px\]{min-height:340px}.min-h-\[420px\]{min-height:420px}.min-h-\[84px\]{min-height:84px}.min-h-screen{min-height:100vh}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-32{width:8rem}.w-4{width:1rem}.w-64{width:16rem}.w-7{width:1.75rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-6xl{max-width:72rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-5{gap:1.25rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77 / var(--tw-border-opacity, 1))}.border-amber-700\/30{border-color:rgb(180 83 9 / 0.3)}.border-emerald-400{--tw-border-opacity:1;border-color:rgb(52 211 153 / var(--tw-border-opacity, 1))}.border-indigo-200{--tw-border-opacity:1;border-color:rgb(199 210 254 / var(--tw-border-opacity, 1))}.border-indigo-300{--tw-border-opacity:1;border-color:rgb(165 180 252 / var(--tw-border-opacity, 1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211 / var(--tw-border-opacity, 1))}.border-rose-300{--tw-border-opacity:1;border-color:rgb(253 164 175 / var(--tw-border-opacity, 1))}.border-stone-200{--tw-border-opacity:1;border-color:rgb(231 229 228 / var(--tw-border-opacity, 1))}.border-stone-200\/80{border-color:rgb(231 229 228 / 0.8)}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.border-stone-800{--tw-border-opacity:1;border-color:rgb(41 37 36 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-violet-300{--tw-border-opacity:1;border-color:rgb(196 181 253 / var(--tw-border-opacity, 1))}.border-amber-600{--tw-border-opacity:1;border-color:rgb(217 119 6 / var(--tw-border-opacity, 1))}.bg-\[\#F7F4EE\]{--tw-bg-opacity:1;background-color:rgb(247 244 238 / var(--tw-bg-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/35{background-color:rgb(255 251 235 / 0.35)}.bg-amber-50\/90{background-color:rgb(255 251 235 / 0.9)}.bg-amber-700{--tw-bg-opacity:1;background-color:rgb(180 83 9 / var(--tw-bg-opacity, 1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-50\/95{background-color:rgb(238 242 255 / 0.95)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-indigo-700{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.bg-red-600{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.bg-rose-50\/90{background-color:rgb(255 241 242 / 0.9)}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-stone-100{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.bg-stone-50{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.bg-stone-50\/60{background-color:rgb(250 250 249 / 0.6)}.bg-stone-900{--tw-bg-opacity:1;background-color:rgb(28 25 23 / var(--tw-bg-opacity, 1))}.bg-stone-900\/40{background-color:rgb(28 25 23 / 0.4)}.bg-stone-900\/45{background-color:rgb(28 25 23 / 0.45)}.bg-stone-900\/50{background-color:rgb(28 25 23 / 0.5)}.bg-transparent{background-color:transparent}.bg-violet-50{--tw-bg-opacity:1;background-color:rgb(245 243 255 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.p-0\.5{padding:0.125rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-0\.5{padding-bottom:0.125rem}.pr-0\.5{padding-right:0.125rem}.pr-2{padding-right:0.5rem}.pt-2\.5{padding-top:0.625rem}.pt-3{padding-top:0.75rem}.pb-1{padding-bottom:0.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-serif{font-family:ui-serif, Georgia, Cambria, "Times New Roman", Times, serif}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-6{line-height:1.5rem}.leading-7{line-height:1.75rem}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163 / var(--tw-text-opacity, 1))}.text-indigo-950{--tw-text-opacity:1;color:rgb(30 27 75 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-rose-900{--tw-text-opacity:1;color:rgb(136 19 55 / var(--tw-text-opacity, 1))}.text-stone-400{--tw-text-opacity:1;color:rgb(168 162 158 / var(--tw-text-opacity, 1))}.text-stone-500{--tw-text-opacity:1;color:rgb(120 113 108 / var(--tw-text-opacity, 1))}.text-stone-600{--tw-text-opacity:1;color:rgb(87 83 78 / var(--tw-text-opacity, 1))}.text-stone-700{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.text-stone-800{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.text-violet-900{--tw-text-opacity:1;color:rgb(76 29 149 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-amber-400:hover{--tw-border-opacity:1;border-color:rgb(251 191 36 / var(--tw-border-opacity, 1))}.hover\:border-amber-600:hover{--tw-border-opacity:1;border-color:rgb(217 119 6 / var(--tw-border-opacity, 1))}.hover\:border-rose-300:hover{--tw-border-opacity:1;border-color:rgb(253 164 175 / var(--tw-border-opacity, 1))}.hover\:border-violet-300:hover{--tw-border-opacity:1;border-color:rgb(196 181 253 / var(--tw-border-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-200:hover{--tw-bg-opacity:1;background-color:rgb(253 230 138 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-50:hover{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-800:hover{--tw-bg-opacity:1;background-color:rgb(146 64 14 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-800:hover{--tw-bg-opacity:1;background-color:rgb(55 48 163 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-100:hover{--tw-bg-opacity:1;background-color:rgb(245 245 244 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-200:hover{--tw-bg-opacity:1;background-color:rgb(231 229 228 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-50:hover{--tw-bg-opacity:1;background-color:rgb(250 250 249 / var(--tw-bg-opacity, 1))}.hover\:bg-stone-800:hover{--tw-bg-opacity:1;background-color:rgb(41 37 36 / var(--tw-bg-opacity, 1))}.hover\:bg-violet-100:hover{--tw-bg-opacity:1;background-color:rgb(237 233 254 / var(--tw-bg-opacity, 1))}.hover\:bg-violet-50:hover{--tw-bg-opacity:1;background-color:rgb(245 243 255 / var(--tw-bg-opacity, 1))}.hover\:text-amber-800:hover{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.hover\:text-red-700:hover{--tw-text-opacity:1;color:rgb(185 28 28 / var(--tw-text-opacity, 1))}.hover\:text-stone-700:hover{--tw-text-opacity:1;color:rgb(68 64 60 / var(--tw-text-opacity, 1))}.hover\:text-stone-800:hover{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.hover\:text-stone-900:hover{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-amber-600:focus{--tw-border-opacity:1;border-color:rgb(217 119 6 / var(--tw-border-opacity, 1))}.focus\:border-amber-700:focus{--tw-border-opacity:1;border-color:rgb(180 83 9 / var(--tw-border-opacity, 1))}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.focus\:ring-amber-600:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(217 119 6 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:w-36{width:9rem}.sm\:flex-row{flex-direction:row}.sm\:flex-nowrap{flex-wrap:nowrap}.sm\:items-center{align-items:center}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:px-2{padding-left:0.5rem;padding-right:0.5rem}.sm\:px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:col-span-4{grid-column:span 4 / span 4}.md\:col-span-8{grid-column:span 8 / span 8}.md\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.md\:border-b-0{border-bottom-width:0px}.md\:border-r-2{border-right-width:2px}}</style></head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Top Navigation & Dictation Bar -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Brand + Note Switcher -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="toggleSidebarBtn" type="button" title="Not Listesi" class="p-2 rounded-lg border border-stone-200 hover:bg-stone-100 text-stone-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"></path></svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-amber-700 text-white flex items-center justify-center font-serif-title font-semibold text-sm shadow-sm">a.</span>
+          <span class="font-semibold text-stone-900 tracking-tight hidden sm:inline">ays. notlar</span>
+        </div>
+        <button id="newNoteBtn" type="button" class="ml-1 inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 transition">
+          <span>+ Yeni Not</span>
+        </button>
+      </div>
+
+      <!-- Center: Dictation Controls -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-stone-100 rounded-lg p-0.5 border border-stone-200 text-xs">
+          <button type="button" data-target="cues" class="target-btn px-2 py-1 rounded-md font-medium text-stone-600 hover:text-stone-900 transition">İpuçları</button>
+          <button type="button" data-target="notes" class="target-btn px-2 py-1 rounded-md font-medium bg-white text-amber-800 shadow-sm transition">Notlar</button>
+          <button type="button" data-target="summary" class="target-btn px-2 py-1 rounded-md font-medium text-stone-600 hover:text-stone-900 transition">Özet</button>
+        </div>
+
+        <button id="micToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-700 hover:bg-amber-800 text-white shadow-sm transition">
+          <svg id="micIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"></path></svg>
+          <span id="micBtnLabel">Türkçe Dikte</span>
+        </button>
+
+        <button id="tabAudioBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-amber-700/30 bg-amber-50 hover:bg-amber-100 text-amber-900 shadow-sm transition" title="Başka sekmedeki sesi yakalayıp Notlar'a aktar">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"></path></svg>
+          <span id="tabAudioBtnLabel">Sekme Sesi</span>
+        </button>
+      </div>
+
+      <!-- Right: Study Mode, Pomodoro & Export -->
+      <div class="flex items-center gap-1.5">
+        <button id="pomodoroToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-white hover:bg-rose-50 hover:border-rose-300 text-stone-700 transition" title="Pomodoro Çalışma Sayacı">
+          <span aria-hidden="true">🍅</span>
+          <span id="pomodoroTopTime" class="font-mono">25:00</span>
+        </button>
+        <button id="tablePreviewBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition" title="Notları örnek PDF'teki 2 sütunlu Cornell tablo düzeninde görüntüle">
+          <span>Tablo Görünümü</span>
+        </button>
+        <button id="flashcardModeBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:bg-violet-50 hover:border-violet-300 text-stone-700 transition" title="Bu sayfadaki ipuçları ve notlardan bilgi kartı (Quiz) başlat">
+          <span>Kartlar</span>
+        </button>
+        <button id="studyModeBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition" title="Notları gizleyerek ipuçlarından çalışma">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+          <span id="studyModeLabel">Çalışma Modu</span>
+        </button>
+        <button id="copyBtn" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition" title="Markdown Olarak Kopyala">
+          <span class="hidden sm:inline">Kopyala</span>
+          <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path></svg>
+        </button>
+        <button id="downloadPdfBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-white hover:bg-amber-50 hover:border-amber-400 text-stone-800 transition" title="Cornell Notunu PDF Olarak İndir">
+          <span>PDF İndir</span>
+        </button>
+        <button id="downloadBtn" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition" title="Markdown Olarak İndir (.md)">
+          <span class="hidden sm:inline">İndir</span>
+          <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path></svg>
+        </button>
+        <button id="printBtn" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition" title="Yazdır / PDF">
+          <span class="hidden sm:inline">Yazdır</span>
+          <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"></path></svg>
+        </button>
+        <button id="themeToggleBtn" type="button" class="p-1.5 sm:px-2 sm:py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 transition" title="Açık / Koyu Tema Değiştir">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Dictation Status / Interim Transcript Strip -->
+    <div id="dictationBar" class="hidden border-t border-amber-200 bg-amber-50/90 px-4 py-2">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse shrink-0"></span>
+          <span class="font-semibold text-amber-900 shrink-0">Dinleniyor (<span id="activeTargetName">Notlar</span>):</span>
+          <span id="interimPreview" class="text-stone-700 italic truncate">Konuşmaya başlayabilirsiniz...</span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-stone-700">
+            <input id="autoPunctuationToggle" type="checkbox" checked="" class="rounded border-stone-300 text-amber-700 focus:ring-amber-600">
+            <span>Otomatik nokta/virgül</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-stone-700">
+            <input id="voiceCommandsToggle" type="checkbox" checked="" class="rounded border-stone-300 text-amber-700 focus:ring-amber-600">
+            <span>Sesli komutlar</span>
+          </label>
+          <button id="stopMicBarBtn" type="button" class="px-2 py-0.5 rounded bg-red-600 text-white font-medium hover:bg-red-700 transition">Durdur</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Audio Recording Status Strip -->
+    <div id="tabRecordingBar" class="hidden border-t border-indigo-200 bg-indigo-50/95 px-4 py-2">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse shrink-0"></span>
+          <span class="font-semibold text-indigo-950">Sekme Sesi Kaydediliyor:</span>
+          <span id="tabTimerDisplay" class="font-mono font-semibold text-indigo-800">00:00</span>
+          <span id="tabTranscribeStatus" class="text-indigo-700 italic hidden sm:inline">Hazır olduğunda "Durdur ve Notlar'a Yaz"a basın</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="stopTabTranscribeBtn" type="button" class="px-2.5 py-1 rounded bg-indigo-700 text-white font-semibold hover:bg-indigo-800 transition">Durdur ve Notlar'a Yaz</button>
+          <button id="cancelTabRecordBtn" type="button" class="px-2 py-1 rounded border border-indigo-300 text-indigo-800 hover:bg-indigo-100 transition">İptal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pomodoro Timer Strip -->
+    <div id="pomodoroBar" class="hidden border-t border-rose-200 bg-rose-50/90 px-4 py-2">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="pomoPhaseBadge" class="px-2 py-0.5 rounded-full bg-rose-600 text-white font-semibold">Odaklanma</span>
+          <span id="pomoBigTime" class="font-mono text-base font-bold text-stone-900">25:00</span>
+          <div class="flex items-center gap-1 ml-1">
+            <button type="button" data-pomo-work="25" data-pomo-break="5" class="pomo-preset px-2 py-0.5 rounded border border-rose-300 bg-white text-rose-900 font-medium hover:bg-rose-100 transition">25/5</button>
+            <button type="button" data-pomo-work="50" data-pomo-break="10" class="pomo-preset px-2 py-0.5 rounded border border-rose-200 bg-white text-stone-700 font-medium hover:bg-rose-100 transition">50/10</button>
+            <button type="button" id="pomoBreakModeBtn" class="px-2 py-0.5 rounded border border-rose-200 bg-white text-stone-700 font-medium hover:bg-rose-100 transition">Mola</button>
+          </div>
+          <span class="text-stone-600 ml-1">Tamamlanan: <strong id="pomoDoneCount">0</strong></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="pomoStartPauseBtn" type="button" class="px-3 py-1 rounded bg-rose-600 text-white font-semibold hover:bg-rose-700 transition">Başlat</button>
+          <button id="pomoResetBtn" type="button" class="px-2.5 py-1 rounded border border-stone-300 bg-white text-stone-700 font-medium hover:bg-stone-100 transition">Sıfırla</button>
+          <button id="pomoCloseBarBtn" type="button" class="text-stone-500 hover:text-stone-800 px-1">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Speech Unsupported / Permission Warning Banner -->
+    <div id="speechNotice" class="hidden border-t border-stone-200 bg-stone-100 px-4 py-2 text-xs text-stone-700">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span id="speechNoticeText"></span>
+        <div class="flex items-center gap-2">
+          <button id="demoDictateBtn" type="button" class="px-2.5 py-1 rounded bg-amber-700 text-white font-medium hover:bg-amber-800 transition">Örnek Dikte Dene</button>
+          <button id="dismissNoticeBtn" type="button" class="text-stone-500 hover:text-stone-800 px-1">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 gap-5 relative">
+
+    <!-- Saved Notes Sidebar Drawer -->
+    <aside id="notesSidebar" class="no-print hidden w-64 shrink-0 bg-white border border-stone-200 rounded-xl p-3.5 shadow-sm self-start sticky top-20">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-stone-500">Kayıtlı Notlar</h2>
+        <span id="noteCountBadge" class="text-[11px] px-1.5 py-0.5 rounded-full bg-stone-100 text-stone-600 font-medium">1</span>
+      </div>
+      <input id="searchNotesInput" type="text" placeholder="Notlarda ara..." class="w-full mb-3 px-2.5 py-1.5 text-xs rounded-lg border border-stone-200 bg-stone-50 focus:bg-white focus:border-amber-600 transition">
+      <ul id="notesList" class="space-y-1.5 max-h-[55vh] overflow-y-auto pr-0.5"><li class="pt-2 pb-1 px-1 text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center justify-between"><span class="truncate">Öğrenme Yöntemleri</span><span>1</span></li><li><button type="button" class="w-full text-left px-2.5 py-2 rounded-lg text-xs transition bg-amber-50 border border-amber-300 text-amber-950 font-semibold">
+              <div class="truncate">Cornell Not Tutma Tekniği ve Aktif Öğrenme</div>
+              <div class="text-[10px] text-stone-400 mt-0.5">2026-12-08</div>
+            </button></li></ul>
+      <div class="mt-3 pt-3 border-t border-stone-200 flex items-center gap-1.5">
+        <button id="exportBackupBtn" type="button" class="flex-1 px-2 py-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-[11px] font-medium text-stone-700 transition">Yedek Al (.json)</button>
+        <button id="importBackupBtn" type="button" class="flex-1 px-2 py-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-stone-100 text-[11px] font-medium text-stone-700 transition">Yedek Yükle</button>
+        <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden">
+      </div>
+    </aside>
+
+    <!-- Cornell Sheet Container -->
+    <main class="flex-1 min-w-0">
+      <div class="print-sheet bg-white border border-stone-300 rounded-xl shadow-sm overflow-hidden">
+
+        <!-- Sheet Header: Topic, Subject, Date -->
+        <div class="border-b-2 border-stone-800 bg-stone-50/60 px-4 sm:px-6 py-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <label for="noteTitle" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-0.5">Konu / Başlık</label>
+              <input id="noteTitle" type="text" placeholder="Örn: Bilişsel Psikoloji — Bellek Türleri" class="w-full font-serif-title text-lg sm:text-xl font-semibold text-stone-900 bg-transparent border-b border-transparent focus:border-amber-700 pb-0.5 transition">
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+              <div>
+                <label for="noteSubject" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-0.5">Ders / Kategori</label>
+                <input id="noteSubject" type="text" placeholder="Genel" class="w-32 sm:w-36 text-sm text-stone-800 bg-white border border-stone-200 rounded-md px-2.5 py-1 focus:border-amber-700">
+              </div>
+              <div>
+                <label for="noteDate" class="block text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-0.5">Tarih</label>
+                <input id="noteDate" type="date" class="text-sm text-stone-800 bg-white border border-stone-200 rounded-md px-2.5 py-1 focus:border-amber-700">
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Formatting & Dictation Tools -->
+          <div class="no-print mt-3 pt-2.5 border-t border-stone-200/80 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="inline-flex items-center gap-1 mr-1.5 pr-2 border-r border-stone-200">
+                <button type="button" data-cmd="bold" class="format-wrap px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 font-bold text-stone-800 transition" title="Kalın (Ctrl+B)">K</button>
+                <button type="button" data-cmd="italic" class="format-wrap px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 italic font-serif text-stone-800 transition" title="İtalik (Ctrl+I)">İ</button>
+                <button type="button" data-cmd="underline" class="format-wrap px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 underline text-stone-800 transition" title="Altı Çizili (Ctrl+U)">A</button>
+                <button type="button" data-cmd="highlight" class="format-wrap px-2 py-1 rounded bg-amber-50 border border-amber-200 hover:border-amber-600 text-amber-900 font-medium transition" title="Vurgula">Vurgula</button>
+              </div>
+              <span class="text-stone-400 mr-1">Ekle:</span>
+              <button type="button" data-insert="• " class="insert-snippet px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 hover:text-amber-800 transition">• Madde</button>
+              <button type="button" data-insert="★ Önemli: " class="insert-snippet px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 hover:text-amber-800 transition">★ Önemli</button>
+              <button type="button" data-insert="❓ Soru: " class="insert-snippet px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 hover:text-amber-800 transition">❓ Soru</button>
+              <button type="button" id="insertTimeBtn" class="px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 hover:text-amber-800 transition">⏱ Saat</button>
+              <button type="button" id="addImageBtn" class="px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 hover:text-amber-800 transition" title="Slayt veya ekran görüntüsü ekle (Ctrl+V ile de yapıştırabilirsiniz)">🖼 Görsel</button>
+              <input id="imageFileInput" type="file" accept="image/*" class="hidden">
+              <button type="button" id="toggleLinesBtn" class="px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 hover:text-amber-800 transition">Çizgili Kağıt</button>
+              <button type="button" id="autoTurkishToggleBtn" class="px-2 py-1 rounded bg-emerald-50 border border-emerald-400 text-emerald-800 font-medium transition" title="Yazarken ve diktede cümle başı büyük harf ve Türkçe yazım düzeltme">Oto Yazım: Açık</button>
+              <button type="button" id="fixTurkishNowBtn" class="px-2 py-1 rounded bg-white border border-stone-200 hover:border-amber-600 hover:text-amber-800 transition" title="Tüm sayfadaki cümle başlarını ve Türkçe yazım hatalarını düzelt">Yazımı Düzelt</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="wordCountDisplay" class="text-stone-500">130 kelime</span>
+              <span id="a4PageIndicator" class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 font-medium">A4: 1 sayfa</span>
+              <div id="pageNavGroup" class="hidden inline-flex items-center gap-1 bg-stone-100 rounded-md px-1.5 py-0.5">
+                <button id="prevPageNavBtn" type="button" class="px-1 text-stone-600 hover:text-stone-900 font-bold" title="Önceki Sayfa">‹</button>
+                <span id="pageNavLabel" class="text-[11px] font-semibold text-stone-700">1/1</span>
+                <button id="nextPageNavBtn" type="button" class="px-1 text-stone-600 hover:text-stone-900 font-bold" title="Sonraki Sayfa">›</button>
+              </div>
+              <button id="newA4PageBtn" type="button" class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold hover:bg-amber-200 transition" title="Bu dersin devamı için yeni sayfa aç (kendi İpuçları, Notlar ve Özet alanıyla)">+ Yeni Sayfa</button>
+              <span id="saveStatus" class="text-emerald-700 font-medium">Kaydediliyor...</span>
+              <button id="deleteNoteBtn" type="button" class="text-red-600 hover:text-red-700 font-medium">Sil</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Grid: Cue Column (30%) + Notes Column (70%) -->
+        <div id="cornellEditorGrid" class="grid grid-cols-1 md:grid-cols-12 border-b-2 border-stone-800 min-h-[420px]">
+
+          <!-- Left Column: Cues / Questions -->
+          <section class="md:col-span-4 bg-[#F7F4EE] border-b md:border-b-0 md:border-r-2 border-stone-800 p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-800">İpuçları &amp; Sorular</h3>
+                <p class="text-[11px] text-stone-500">Anahtar kelimeler, sorular</p>
+              </div>
+              <div class="no-print flex items-center gap-1.5">
+                <button id="aiCuesBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-violet-300 bg-violet-50 hover:bg-violet-100 text-violet-900 text-[11px] font-semibold transition" title="Sağdaki notlara göre İpuçları ve Sorular üret">
+                  <span aria-hidden="true">✨</span>
+                  <span>AI Üret</span>
+                </button>
+                <button type="button" data-mic-section="cues" class="section-mic-btn p-1.5 rounded-lg border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-600 text-stone-600 transition" title="Bu alana dikte et">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div id="cuesInput" contenteditable="true" data-placeholder="• Anahtar kavramlar
+• Kendine soracağın sorular
+• Sınav ipuçları..." class="rich-editor w-full flex-1 min-h-[340px] bg-transparent text-sm text-stone-800 leading-7 overflow-y-auto whitespace-pre-wrap">• Cornell yöntemi nedir?<br><br>• 3 ana bölüm hangileridir?<br><br>• Çalışma Modu nasıl kullanılır?<br><br>❓ Türkçe dikte ile nasıl hızlanırım?</div>
+          </section>
+
+          <!-- Right Column: Main Notes -->
+          <section class="md:col-span-8 bg-white p-4 sm:p-5 flex flex-col relative">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-stone-800">Notlar</h3>
+                <p class="text-[11px] text-stone-500">Ders, toplantı veya okuma notları</p>
+              </div>
+              <div class="no-print flex items-center gap-1.5">
+                <button id="aiGroupNotesBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-violet-300 bg-violet-50 hover:bg-violet-100 text-violet-900 text-[11px] font-semibold transition" title="Yazdıklarını konu başlıklarına göre gruplandır">
+                  <span aria-hidden="true">✨</span>
+                  <span>AI Grupla</span>
+                </button>
+                <button id="revealNotesBtn" type="button" class="hidden px-2 py-1 rounded text-xs font-medium bg-amber-100 text-amber-900 hover:bg-amber-200 transition">Notları Göster</button>
+                <button type="button" data-mic-section="notes" class="section-mic-btn p-1.5 rounded-lg border border-stone-200 bg-stone-50 hover:bg-amber-50 hover:border-amber-600 text-stone-600 transition border-amber-600 bg-amber-50 text-amber-800" title="Bu alana dikte et">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div id="notesInput" contenteditable="true" data-placeholder="Buraya yazabilir veya üstteki 'Türkçe Dikte' butonuna basarak konuşarak not alabilirsiniz..." class="rich-editor w-full flex-1 min-h-[340px] bg-transparent text-sm text-stone-800 leading-7 overflow-y-auto whitespace-pre-wrap ruled-lines">• Walter Pauk tarafından 1950'lerde geliştirilen sistematik bir not alma tekniğidir.<br>• Sayfa 3 bölüme ayrılır: Sol sütun (İpuçları/Sorular), Sağ sütun (Notlar), Alt bölüm (Özet).<br>• Ders veya toplantı sırasında sağ taraftaki Notlar alanına hızlıca yazılır veya Türkçe Dikte ile sesli aktarılır.<br>★ Tekrar ederken "Çalışma Modu" açılır; notlar bulanıklaşır, yalnızca sol sütundaki sorulara bakarak hatırlama testi yapılır.<br>★ Hatırlatma: Notlar yalnızca bu tarayıcıda saklanır. Tarayıcı geçmişini / site verilerini temizlersen notların silinir; önemli notlarını mutlaka PDF İndir veya İndir (.md) ile yedekle.<span style="background-color: rgb(254, 240, 138);">sdfsf <i>dafdsf</i></span></div>
+            <div id="noteImagesContainer" class="hidden mt-3 pt-3 border-t border-stone-200 flex flex-wrap gap-2.5"></div>
+          </section>
+        </div>
+
+        <!-- Table Preview View (hidden by default, matches academic Cornell table PDF layout) -->
+        <div id="cornellTablePreview" class="hidden p-5 sm:p-7 bg-white"></div>
+
+        <!-- Bottom Row: Summary -->
+        <section id="summarySection" class="bg-amber-50/35 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-stone-800">Özet</h3>
+              <p class="text-[11px] text-stone-500">Sayfadaki ana fikri 2–4 cümleyle kendi sözlerinle özetle</p>
+            </div>
+            <div class="no-print flex items-center gap-1.5">
+              <button id="aiSummaryBtn" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-violet-300 bg-violet-50 hover:bg-violet-100 text-violet-900 text-[11px] font-semibold transition" title="Sağdaki notlara göre Özet oluştur">
+                <span aria-hidden="true">✨</span>
+                <span>AI Özetle</span>
+              </button>
+              <button type="button" data-mic-section="summary" class="section-mic-btn p-1.5 rounded-lg border border-stone-200 bg-white hover:bg-amber-50 hover:border-amber-600 text-stone-600 transition" title="Bu alana dikte et">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div id="summaryInput" contenteditable="true" data-placeholder="Bu sayfanın en önemli sonucu nedir?" class="rich-editor w-full min-h-[84px] bg-transparent text-sm text-stone-800 leading-6 overflow-y-auto whitespace-pre-wrap">Cornell tekniği bilgiyi yalnızca kaydetmek yerine soru-cevap ve özetleme yoluyla aktif öğrenmeyi sağlar. Türkçe dikte özelliği ise dinlerken veya beyin fırtınası yaparken notları zahmetsizce metne döker.</div>
+        </section>
+
+      </div>
+
+      <!-- Compact Voice Commands Reference -->
+      <div class="no-print mt-4 bg-white border border-stone-200 rounded-xl px-4 py-3 text-xs text-stone-600 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="font-semibold text-stone-800">Türkçe Sesli Komutlar:</span>
+          <span class="ml-1">"yeni satır", "yeni paragraf", "nokta", "virgül", "soru işareti", "ünlem işareti", "iki nokta", "madde işareti"</span>
+        </div>
+        <button id="demoDictateQuickBtn" type="button" class="text-amber-800 hover:underline font-medium shrink-0">Örnek Dikte Akışını Test Et</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Tab Audio Capture & Transcription Modal -->
+  <div id="tabAudioModal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-stone-200 shadow-xl max-w-md w-full p-5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-base font-semibold text-stone-900">Başka Sekmeden Ses Dikte Et</h3>
+          <p class="mt-1 text-xs text-stone-600">Açılacak tarayıcı penceresinden dersin bulunduğu <strong>sekmeyi</strong> seçin ve alttaki <strong>"Sekme sesini de paylaş"</strong> kutucuğunu işaretleyin.</p>
+        </div>
+        <button id="closeTabModalBtn" type="button" class="text-stone-400 hover:text-stone-700 text-lg leading-none px-1">×</button>
+      </div>
+
+      <div class="mt-4 space-y-3 text-xs">
+        <div>
+          <label for="sttProviderSelect" class="block font-semibold text-stone-700 mb-1">Ses-Metin Servisi</label>
+          <select id="sttProviderSelect" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-stone-800 focus:border-amber-600">
+            <option value="gemini">Google Gemini API (gemini-2.5-flash)</option>
+            <option value="openai">OpenAI Whisper API (whisper-1)</option>
+            <option value="record_only">Yalnızca Ses Kaydet (.webm indir)</option>
+          </select>
+        </div>
+
+        <div id="apiKeyGroup">
+          <label for="sttApiKeyInput" class="block font-semibold text-stone-700 mb-1">API Anahtarı (yalnızca tarayıcınızda saklanır)</label>
+          <input id="sttApiKeyInput" type="password" placeholder="API anahtarınızı yapıştırın..." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 bg-stone-50 text-stone-800 focus:border-amber-600">
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-stone-200">
+        <p class="text-[11px] text-stone-500 mb-2">Safari / Telefon kullanıyorsanız cihazınızdaki ses kaydını yükleyebilirsiniz:</p>
+        <button id="uploadAudioFileBtn" type="button" class="w-full py-2 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 transition">Ses Dosyası Yükle (.m4a, .mp3, .wav) → Notlar'a Yaz</button>
+        <input id="audioFileInput" type="file" accept="audio/*" class="hidden">
+      </div>
+
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="cancelTabModalBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Vazgeç</button>
+        <button id="startTabCaptureBtn" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-700 text-white hover:bg-amber-800 transition">Sekme Seç ve Dinle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flashcard / Quiz Modal -->
+  <div id="flashcardModal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-2xl max-w-lg w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-bold text-stone-900">Bilgi Kartları (Quiz)</h3>
+          <p id="fcProgressLabel" class="text-xs text-stone-500">Kart 1 / 1</p>
+        </div>
+        <button id="closeFlashcardBtn" type="button" class="text-stone-400 hover:text-stone-700 text-xl leading-none px-1">×</button>
+      </div>
+
+      <div id="fcCardBox" class="min-h-[200px] rounded-xl border border-stone-200 bg-stone-50 p-5 flex flex-col justify-between">
+        <div>
+          <span id="fcSideBadge" class="inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider mb-2">Soru / İpucu</span>
+          <div id="fcCardContent" class="text-sm sm:text-base text-stone-900 leading-relaxed whitespace-pre-wrap"></div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-stone-200 flex items-center justify-between text-xs text-stone-500">
+          <span id="fcScoreLabel">Bildim: 0 · Tekrar: 0</span>
+          <button id="fcFlipBtn" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white font-semibold hover:bg-stone-800 transition">Cevabı Göster</button>
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between gap-2">
+        <button id="fcReviewBtn" type="button" class="flex-1 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition">Tekrar Bak</button>
+        <button id="fcKnownBtn" type="button" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Bildim →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-page Delete Confirmation Modal -->
+  <div id="deleteModal" class="no-print hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-stone-200 shadow-xl max-w-sm w-full p-5">
+      <h3 class="text-base font-semibold text-stone-900">Notu silmek istediğinize emin misiniz?</h3>
+      <p class="mt-1.5 text-sm text-stone-600">Bu işlem geri alınamaz. Seçili Cornell notu kalıcı olarak silinecektir.</p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="cancelDeleteBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-200 text-stone-700 hover:bg-stone-100 transition">Vazgeç</button>
+        <button id="confirmDeleteBtn" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-red-600 text-white hover:bg-red-700 transition">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print hidden fixed bottom-5 right-5 z-50 bg-stone-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg transition"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'cornell_turkish_notes_v1';
+
+      function todayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      const defaultNotes = [
+        {
+          id: 'note-sample-1',
+          title: 'Cornell Not Tutma Tekniği ve Aktif Öğrenme',
+          subject: 'Öğrenme Yöntemleri',
+          date: todayISO(),
+          cues: '• Cornell yöntemi nedir?\n\n• 3 ana bölüm hangileridir?\n\n• Çalışma Modu nasıl kullanılır?\n\n❓ Türkçe dikte ile nasıl hızlanırım?',
+          notes: '• Walter Pauk tarafından 1950\'lerde geliştirilen sistematik bir not alma tekniğidir.\n• Sayfa 3 bölüme ayrılır: Sol sütun (İpuçları/Sorular), Sağ sütun (Notlar), Alt bölüm (Özet).\n• Ders veya toplantı sırasında sağ taraftaki Notlar alanına hızlıca yazılır veya Türkçe Dikte ile sesli aktarılır.\n★ Tekrar ederken "Çalışma Modu" açılır; notlar bulanıklaşır, yalnızca sol sütundaki sorulara bakarak hatırlama testi yapılır.\n★ Hatırlatma: Notlar yalnızca bu tarayıcıda saklanır. Tarayıcı geçmişini / site verilerini temizlersen notların silinir; önemli notlarını mutlaka PDF İndir veya İndir (.md) ile yedekle.',
+          summary: 'Cornell tekniği bilgiyi yalnızca kaydetmek yerine soru-cevap ve özetleme yoluyla aktif öğrenmeyi sağlar. Türkçe dikte özelliği ise dinlerken veya beyin fırtınası yaparken notları zahmetsizce metne döker.',
+          updatedAt: Date.now()
+        }
+      ];
+
+      // State
+      let notes = [];
+      let activeId = null;
+      let activeTarget = 'notes'; // 'cues' | 'notes' | 'summary'
+      let isRecording = false;
+      let studyMode = false;
+      let notesRevealedTemp = false;
+      let ruledLines = true;
+      let recognition = null;
+      let pendingInterim = '';
+      let demoTimer = null;
+
+      // DOM Elements
+      const noteTitle = document.getElementById('noteTitle');
+      const noteSubject = document.getElementById('noteSubject');
+      const noteDate = document.getElementById('noteDate');
+      const cuesInput = document.getElementById('cuesInput');
+      const notesInput = document.getElementById('notesInput');
+      const summaryInput = document.getElementById('summaryInput');
+
+      function nodeToMarkup(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return node.nodeValue || '';
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return '';
+        const tag = node.tagName.toUpperCase();
+        if (tag === 'BR') return '\n';
+        let inner = '';
+        node.childNodes.forEach(ch => { inner += nodeToMarkup(ch); });
+        if (tag === 'B' || tag === 'STRONG') return inner ? `**${inner}**` : '';
+        if (tag === 'I' || tag === 'EM') return inner ? `*${inner}*` : '';
+        if (tag === 'U') return inner ? `<u>${inner}</u>` : '';
+        if (tag === 'MARK') return inner ? `==${inner}==` : '';
+        if (tag === 'SPAN') {
+          const bg = (node.style && node.style.backgroundColor) || '';
+          const fw = (node.style && node.style.fontWeight) || '';
+          const fs = (node.style && node.style.fontStyle) || '';
+          const td = (node.style && node.style.textDecoration) || '';
+          if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') inner = `==${inner}==`;
+          if (fw === 'bold' || Number(fw) >= 600) inner = `**${inner}**`;
+          if (fs === 'italic') inner = `*${inner}*`;
+          if (td.includes('underline')) inner = `<u>${inner}</u>`;
+          return inner;
+        }
+        if (tag === 'DIV' || tag === 'P') {
+          return '\n' + inner;
+        }
+        return inner;
+      }
+
+      function attachRichValueProperty(el) {
+        Object.defineProperty(el, 'value', {
+          get() {
+            let out = '';
+            el.childNodes.forEach((ch, idx) => {
+              let chunk = nodeToMarkup(ch);
+              if (idx === 0 && chunk.startsWith('\n')) chunk = chunk.slice(1);
+              out += chunk;
+            });
+            return out.replace(/\u00A0/g, ' ').replace(/\n+$/, '');
+          },
+          set(val) {
+            const raw = String(val || '');
+            let html = escapeHtml(raw);
+            html = html.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, '<u>$1</u>');
+            html = html.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+            html = html.replace(/==([^=\n]+?)==/g, '<mark style="background:#FEF08A;color:#1C1917;padding:0 2px;border-radius:2px;">$1</mark>');
+            html = html.replace(/\n/g, '<br>');
+            el.innerHTML = html;
+          }
+        });
+      }
+
+      [cuesInput, notesInput, summaryInput].forEach(attachRichValueProperty);
+
+      const notesSidebar = document.getElementById('notesSidebar');
+      const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+      const notesList = document.getElementById('notesList');
+      const noteCountBadge = document.getElementById('noteCountBadge');
+      const searchNotesInput = document.getElementById('searchNotesInput');
+      const newNoteBtn = document.getElementById('newNoteBtn');
+
+      const micToggleBtn = document.getElementById('micToggleBtn');
+      const micBtnLabel = document.getElementById('micBtnLabel');
+      const dictationBar = document.getElementById('dictationBar');
+      const activeTargetName = document.getElementById('activeTargetName');
+      const interimPreview = document.getElementById('interimPreview');
+      const stopMicBarBtn = document.getElementById('stopMicBarBtn');
+      const voiceCommandsToggle = document.getElementById('voiceCommandsToggle');
+
+      const speechNotice = document.getElementById('speechNotice');
+      const speechNoticeText = document.getElementById('speechNoticeText');
+      const demoDictateBtn = document.getElementById('demoDictateBtn');
+      const demoDictateQuickBtn = document.getElementById('demoDictateQuickBtn');
+      const dismissNoticeBtn = document.getElementById('dismissNoticeBtn');
+
+      const studyModeBtn = document.getElementById('studyModeBtn');
+      const studyModeLabel = document.getElementById('studyModeLabel');
+      const revealNotesBtn = document.getElementById('revealNotesBtn');
+
+      const copyBtn = document.getElementById('copyBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const printBtn = document.getElementById('printBtn');
+      const toggleLinesBtn = document.getElementById('toggleLinesBtn');
+      const insertTimeBtn = document.getElementById('insertTimeBtn');
+      const wordCountDisplay = document.getElementById('wordCountDisplay');
+      const saveStatus = document.getElementById('saveStatus');
+
+      const deleteNoteBtn = document.getElementById('deleteNoteBtn');
+      const deleteModal = document.getElementById('deleteModal');
+      const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastEl._timer);
+        toastEl._timer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+        }, 2500);
+      }
+
+      function loadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              notes = parsed;
+              activeId = notes[0].id;
+              return;
+            }
+          }
+        } catch (e) {
+          // Storage blocked in sandboxed context; fall back to in-memory
+        }
+        notes = JSON.parse(JSON.stringify(defaultNotes));
+        activeId = notes[0].id;
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+        } catch (e) {
+          // Ignore storage quota / sandbox errors
+        }
+        saveStatus.textContent = 'Kaydedildi';
+      }
+
+      function getActiveNote() {
+        return notes.find(n => n.id === activeId) || notes[0];
+      }
+
+      function renderActiveNote() {
+        const note = getActiveNote();
+        if (!note) return;
+        noteTitle.value = note.title || '';
+        noteSubject.value = note.subject || '';
+        noteDate.value = note.date || todayISO();
+        cuesInput.value = note.cues || '';
+        notesInput.value = note.notes || '';
+        summaryInput.value = note.summary || '';
+        renderNoteImages();
+        updateWordCount();
+        renderNotesList();
+      }
+
+      function renderNotesList() {
+        const query = (searchNotesInput.value || '').trim().toLocaleLowerCase('tr-TR');
+        const filtered = notes.filter(n => {
+          if (!query) return true;
+          const hay = `${n.title} ${n.subject} ${n.cues} ${n.notes} ${n.summary}`.toLocaleLowerCase('tr-TR');
+          return hay.includes(query);
+        });
+
+        noteCountBadge.textContent = String(notes.length);
+        notesList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'text-xs text-stone-400 py-3 text-center';
+          empty.textContent = 'Eşleşen not bulunamadı.';
+          notesList.appendChild(empty);
+          return;
+        }
+
+        const bySubject = {};
+        filtered.forEach(note => {
+          const subj = (note.subject || 'Genel').trim() || 'Genel';
+          if (!bySubject[subj]) bySubject[subj] = [];
+          bySubject[subj].push(note);
+        });
+
+        Object.keys(bySubject).sort((a, b) => a.localeCompare(b, 'tr-TR')).forEach(subj => {
+          const groupHeader = document.createElement('li');
+          groupHeader.className = 'pt-2 pb-1 px-1 text-[10px] font-bold uppercase tracking-wider text-stone-400 flex items-center justify-between';
+          groupHeader.innerHTML = `<span class="truncate">${escapeHtml(subj)}</span><span>${bySubject[subj].length}</span>`;
+          notesList.appendChild(groupHeader);
+
+          bySubject[subj].forEach(note => {
+            const li = document.createElement('li');
+            const isActive = note.id === activeId;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full text-left px-2.5 py-2 rounded-lg text-xs transition ${
+              isActive
+                ? 'bg-amber-50 border border-amber-300 text-amber-950 font-semibold'
+                : 'hover:bg-stone-100 text-stone-700 border border-transparent'
+            }`;
+            btn.innerHTML = `
+              <div class="truncate">${escapeHtml(note.title || 'Başlıksız Not')}</div>
+              <div class="text-[10px] text-stone-400 mt-0.5">${escapeHtml(note.date || '')}</div>
+            `;
+            btn.addEventListener('click', () => {
+              activeId = note.id;
+              renderActiveNote();
+            });
+            li.appendChild(btn);
+            notesList.appendChild(li);
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatRichText(str) {
+        let html = escapeHtml(str);
+        html = html.replace(/&lt;u&gt;([\s\S]*?)&lt;\/u&gt;/g, '<u>$1</u>');
+        html = html.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+        html = html.replace(/==([^=\n]+?)==/g, '<mark style="background:#FEF08A;color:#1C1917;padding:0 2px;border-radius:2px;">$1</mark>');
+        return html;
+      }
+
+      function applyRichCommand(cmd) {
+        const ta = getTargetTextarea();
+        ta.focus();
+        if (cmd === 'highlight') {
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+            const range = sel.getRangeAt(0);
+            const mark = document.createElement('mark');
+            mark.style.backgroundColor = '#FEF08A';
+            mark.style.color = '#1C1917';
+            mark.style.padding = '0 2px';
+            mark.style.borderRadius = '2px';
+            try {
+              range.surroundContents(mark);
+            } catch (err) {
+              document.execCommand('hiliteColor', false, '#FEF08A');
+            }
+          } else {
+            document.execCommand('hiliteColor', false, '#FEF08A');
+          }
+        } else {
+          document.execCommand(cmd, false, null);
+        }
+        syncFromInputs();
+      }
+
+      document.querySelectorAll('.format-wrap').forEach(btn => {
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault(); // Preserve text selection in editor!
+        });
+        btn.addEventListener('click', () => {
+          applyRichCommand(btn.dataset.cmd);
+        });
+      });
+
+      const a4PageIndicator = document.getElementById('a4PageIndicator');
+      const newA4PageBtn = document.getElementById('newA4PageBtn');
+
+      function estimateA4Pages() {
+        const lines = (notesInput.value || '').split('\n');
+        let visualLines = 0;
+        lines.forEach(l => {
+          visualLines += Math.max(1, Math.ceil(l.length / 68));
+        });
+        return Math.max(1, Math.ceil(visualLines / 24));
+      }
+
+      const pageNavGroup = document.getElementById('pageNavGroup');
+      const prevPageNavBtn = document.getElementById('prevPageNavBtn');
+      const nextPageNavBtn = document.getElementById('nextPageNavBtn');
+      const pageNavLabel = document.getElementById('pageNavLabel');
+
+      function getBaseTitle(title) {
+        return (title || 'Cornell Notu').replace(/\s*—\s*Sayfa\s*\d+$/i, '').trim();
+      }
+
+      function getPageNum(title) {
+        const m = (title || '').match(/—\s*Sayfa\s*(\d+)$/i);
+        return m ? Number(m[1]) : 1;
+      }
+
+      function getLinkedPages(note) {
+        const base = getBaseTitle(note.title);
+        const group = notes.filter(item => getBaseTitle(item.title) === base);
+        group.sort((a, b) => getPageNum(a.title) - getPageNum(b.title));
+        return group;
+      }
+
+      function updatePageNavUI() {
+        const cur = getActiveNote();
+        if (!cur) return;
+        const linked = getLinkedPages(cur);
+        if (linked.length > 1) {
+          const idx = linked.findIndex(x => x.id === cur.id);
+          pageNavLabel.textContent = `${idx + 1}/${linked.length}`;
+          pageNavGroup.classList.remove('hidden');
+          prevPageNavBtn.disabled = idx <= 0;
+          prevPageNavBtn.classList.toggle('opacity-40', idx <= 0);
+          nextPageNavBtn.disabled = idx >= linked.length - 1;
+          nextPageNavBtn.classList.toggle('opacity-40', idx >= linked.length - 1);
+        } else {
+          pageNavGroup.classList.add('hidden');
+        }
+      }
+
+      prevPageNavBtn.addEventListener('click', () => {
+        const linked = getLinkedPages(getActiveNote());
+        const idx = linked.findIndex(x => x.id === activeId);
+        if (idx > 0) {
+          activeId = linked[idx - 1].id;
+          renderActiveNote();
+        }
+      });
+
+      nextPageNavBtn.addEventListener('click', () => {
+        const linked = getLinkedPages(getActiveNote());
+        const idx = linked.findIndex(x => x.id === activeId);
+        if (idx >= 0 && idx < linked.length - 1) {
+          activeId = linked[idx + 1].id;
+          renderActiveNote();
+        }
+      });
+
+      function updateWordCount() {
+        const text = `${cuesInput.value} ${notesInput.value} ${summaryInput.value}`.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        wordCountDisplay.textContent = `${words} kelime`;
+        const pages = estimateA4Pages();
+        if (pages > 1) {
+          a4PageIndicator.textContent = `A4: ${pages} sayfa`;
+          a4PageIndicator.className = 'px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold';
+        } else {
+          a4PageIndicator.textContent = 'A4: 1 sayfa';
+          a4PageIndicator.className = 'px-2 py-0.5 rounded bg-stone-100 text-stone-600 font-medium';
+        }
+        updatePageNavUI();
+      }
+
+      newA4PageBtn.addEventListener('click', () => {
+        const cur = getActiveNote();
+        const baseTitle = getBaseTitle(cur.title);
+        const linked = getLinkedPages(cur);
+        const maxNum = linked.reduce((mx, item) => Math.max(mx, getPageNum(item.title)), 1);
+        const nextNum = maxNum + 1;
+        const nextNote = {
+          id: 'note-' + Date.now(),
+          title: `${baseTitle} — Sayfa ${nextNum}`,
+          subject: cur.subject || 'Genel',
+          date: cur.date || todayISO(),
+          cues: '',
+          notes: '',
+          summary: '',
+          updatedAt: Date.now()
+        };
+        notes.unshift(nextNote);
+        activeId = nextNote.id;
+        saveStorage();
+        renderActiveNote();
+        notesInput.focus();
+        showToast(`Sayfa ${nextNum} açıldı — kendi İpuçları, Notlar ve Özet alanıyla hazır`);
+      });
+
+      function syncFromInputs() {
+        const note = getActiveNote();
+        if (!note) return;
+        note.title = noteTitle.value;
+        note.subject = noteSubject.value;
+        note.date = noteDate.value;
+        note.cues = cuesInput.value;
+        note.notes = notesInput.value;
+        note.summary = summaryInput.value;
+        note.updatedAt = Date.now();
+        updateWordCount();
+        saveStatus.textContent = 'Kaydediliyor...';
+        clearTimeout(syncFromInputs._t);
+        syncFromInputs._t = setTimeout(() => {
+          saveStorage();
+          renderNotesList();
+        }, 250);
+      }
+
+      [noteTitle, noteSubject, noteDate, cuesInput, notesInput, summaryInput].forEach(el => {
+        el.addEventListener('input', syncFromInputs);
+      });
+
+      searchNotesInput.addEventListener('input', renderNotesList);
+
+      toggleSidebarBtn.addEventListener('click', () => {
+        notesSidebar.classList.toggle('hidden');
+      });
+
+      newNoteBtn.addEventListener('click', () => {
+        const newNote = {
+          id: 'note-' + Date.now(),
+          title: 'Yeni Cornell Notu',
+          subject: 'Genel',
+          date: todayISO(),
+          cues: '',
+          notes: '',
+          summary: '',
+          updatedAt: Date.now()
+        };
+        notes.unshift(newNote);
+        activeId = newNote.id;
+        saveStorage();
+        renderActiveNote();
+        noteTitle.focus();
+        noteTitle.select();
+        showToast('Yeni not oluşturuldu');
+      });
+
+      // Delete modal
+      deleteNoteBtn.addEventListener('click', () => {
+        deleteModal.classList.remove('hidden');
+      });
+      cancelDeleteBtn.addEventListener('click', () => {
+        deleteModal.classList.add('hidden');
+      });
+      confirmDeleteBtn.addEventListener('click', () => {
+        deleteModal.classList.add('hidden');
+        notes = notes.filter(n => n.id !== activeId);
+        if (notes.length === 0) {
+          notes.push({
+            id: 'note-' + Date.now(),
+            title: 'Yeni Cornell Notu',
+            subject: 'Genel',
+            date: todayISO(),
+            cues: '',
+            notes: '',
+            summary: '',
+            updatedAt: Date.now()
+          });
+        }
+        activeId = notes[0].id;
+        saveStorage();
+        renderActiveNote();
+        showToast('Not silindi');
+      });
+
+      // Target selection for dictation & snippets
+      function setTarget(target) {
+        activeTarget = target;
+        const labelMap = { cues: 'İpuçları', notes: 'Notlar', summary: 'Özet' };
+        activeTargetName.textContent = labelMap[target] || 'Notlar';
+
+        document.querySelectorAll('.target-btn').forEach(btn => {
+          const isSelected = btn.dataset.target === target;
+          btn.className = isSelected
+            ? 'target-btn px-2 py-1 rounded-md font-medium bg-white text-amber-800 shadow-sm transition'
+            : 'target-btn px-2 py-1 rounded-md font-medium text-stone-600 hover:text-stone-900 transition';
+        });
+
+        document.querySelectorAll('.section-mic-btn').forEach(btn => {
+          const isSelected = btn.dataset.micSection === target;
+          btn.classList.toggle('border-amber-600', isSelected);
+          btn.classList.toggle('bg-amber-50', isSelected);
+          btn.classList.toggle('text-amber-800', isSelected);
+        });
+      }
+
+      document.querySelectorAll('.target-btn').forEach(btn => {
+        btn.addEventListener('click', () => setTarget(btn.dataset.target));
+      });
+
+      [
+        { el: cuesInput, target: 'cues' },
+        { el: notesInput, target: 'notes' },
+        { el: summaryInput, target: 'summary' }
+      ].forEach(pair => {
+        pair.el.addEventListener('focus', () => {
+          if (!isRecording) setTarget(pair.target);
+        });
+      });
+
+      function getTargetTextarea() {
+        if (activeTarget === 'cues') return cuesInput;
+        if (activeTarget === 'summary') return summaryInput;
+        return notesInput;
+      }
+
+      function insertAtCursor(el, text) {
+        el.focus();
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount > 0 && el.contains(sel.anchorNode)) {
+          document.execCommand('insertText', false, text);
+        } else {
+          el.value = (el.value ? el.value : '') + text;
+        }
+        syncFromInputs();
+      }
+
+      document.querySelectorAll('.insert-snippet').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ta = getTargetTextarea();
+          const needsNewline = ta.value.length > 0 && !ta.value.endsWith('\n') ? '\n' : '';
+          insertAtCursor(ta, needsNewline + btn.dataset.insert);
+          ta.focus();
+        });
+      });
+
+      insertTimeBtn.addEventListener('click', () => {
+        const now = new Date();
+        const stamp = `[${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}] `;
+        const ta = getTargetTextarea();
+        insertAtCursor(ta, stamp);
+        ta.focus();
+      });
+
+      toggleLinesBtn.addEventListener('click', () => {
+        ruledLines = !ruledLines;
+        notesInput.classList.toggle('ruled-lines', ruledLines);
+        toggleLinesBtn.classList.toggle('bg-amber-50', ruledLines);
+        toggleLinesBtn.classList.toggle('border-amber-600', ruledLines);
+      });
+
+      // Study Mode
+      function updateStudyUI() {
+        if (studyMode && !notesRevealedTemp) {
+          notesInput.classList.add('study-blurred');
+          revealNotesBtn.classList.remove('hidden');
+          revealNotesBtn.textContent = 'Notları Göster';
+        } else {
+          notesInput.classList.remove('study-blurred');
+          if (studyMode) {
+            revealNotesBtn.classList.remove('hidden');
+            revealNotesBtn.textContent = 'Tekrar Gizle';
+          } else {
+            revealNotesBtn.classList.add('hidden');
+          }
+        }
+        studyModeBtn.classList.toggle('bg-amber-100', studyMode);
+        studyModeBtn.classList.toggle('border-amber-500', studyMode);
+        studyModeBtn.classList.toggle('text-amber-900', studyMode);
+        studyModeLabel.textContent = studyMode ? 'Çalışma Modu Açık' : 'Çalışma Modu';
+        if (typeof isTablePreview !== 'undefined' && isTablePreview) renderTablePreview();
+      }
+
+      studyModeBtn.addEventListener('click', () => {
+        studyMode = !studyMode;
+        notesRevealedTemp = false;
+        updateStudyUI();
+      });
+
+      revealNotesBtn.addEventListener('click', () => {
+        notesRevealedTemp = !notesRevealedTemp;
+        updateStudyUI();
+      });
+
+      // Export helpers
+      function buildMarkdown() {
+        const n = getActiveNote();
+        return `# ${n.title || 'Başlıksız Cornell Notu'}\n**Ders:** ${n.subject || '-'} | **Tarih:** ${n.date || '-'}\n\n## İpuçları & Sorular\n${n.cues || '-'}\n\n## Notlar\n${n.notes || '-'}\n\n## Özet\n${n.summary || '-'}\n`;
+      }
+
+      copyBtn.addEventListener('click', async () => {
+        const text = buildMarkdown();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            throw new Error('fallback');
+          }
+          showToast('Cornell notu panoya kopyalandı');
+        } catch (e) {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast('Cornell notu panoya kopyalandı');
+        }
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        const n = getActiveNote();
+        const slug = (n.title || 'cornell-notu')
+          .toLocaleLowerCase('tr-TR')
+          .replace(/[^a-zçğıöşü0-9]+/gi, '-')
+          .replace(/^-|-$/g, '') || 'cornell-notu';
+        const blob = new Blob([buildMarkdown()], { type: 'text/markdown;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${slug}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Markdown dosyası indirildi');
+      });
+
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+      downloadPdfBtn.addEventListener('click', async () => {
+        const n = getActiveNote();
+        const slug = (n.title || 'cornell-notu')
+          .toLocaleLowerCase('tr-TR')
+          .replace(/[^a-zçğıöşü0-9]+/gi, '-')
+          .replace(/^-|-$/g, '') || 'cornell-notu';
+
+        if (typeof window.html2pdf === 'undefined') {
+          showToast('PDF kütüphanesi yüklenemedi, yazdırma penceresi açılıyor...');
+          window.print();
+          return;
+        }
+
+        const originalText = downloadPdfBtn.innerHTML;
+        downloadPdfBtn.disabled = true;
+        downloadPdfBtn.textContent = 'Hazırlanıyor...';
+
+        function buildCornellRows(cuesText, notesText) {
+          const splitBlocks = (txt) => (txt || '')
+            .split(/\n\s*[─\-]{3,}\s*\n|\n{2,}/)
+            .map(b => b.trim())
+            .filter(Boolean);
+
+          const cueBlocks = splitBlocks(cuesText);
+          const noteBlocks = splitBlocks(notesText);
+          const count = Math.max(cueBlocks.length, noteBlocks.length, 1);
+          const rows = [];
+          for (let i = 0; i < count; i++) {
+            rows.push({
+              cue: cueBlocks[i] || '',
+              note: noteBlocks[i] || ''
+            });
+          }
+          return rows;
+        }
+
+        const linkedNotes = getLinkedPages(n);
+        const allRenderedPages = [];
+
+        linkedNotes.forEach((pageNote) => {
+          const rows = buildCornellRows(pageNote.cues, pageNote.notes);
+          const sumChunks = (pageNote.summary || '').split(/\n\s*[─\-]{3,}\s*\n/).map(x => x.trim()).filter(Boolean);
+          let curPageRows = [];
+          let curWeight = 0;
+          const MAX_PAGE_WEIGHT = 30;
+          const localPages = [];
+
+          rows.forEach(r => {
+            const noteLines = (r.note || '').split('\n').reduce((acc, l) => acc + Math.max(1, Math.ceil(l.length / 64)), 0);
+            const cueLines = (r.cue || '').split('\n').reduce((acc, l) => acc + Math.max(1, Math.ceil(l.length / 26)), 0);
+            const w = Math.max(noteLines, cueLines, 2) + 1;
+            if (curPageRows.length > 0 && curWeight + w > MAX_PAGE_WEIGHT) {
+              localPages.push(curPageRows);
+              curPageRows = [r];
+              curWeight = w;
+            } else {
+              curPageRows.push(r);
+              curWeight += w;
+            }
+          });
+          if (curPageRows.length > 0) localPages.push(curPageRows);
+
+          localPages.forEach((pRows, lpIdx) => {
+            const pageSummary = sumChunks[lpIdx] || (lpIdx === localPages.length - 1 ? (pageNote.summary || '').trim() : '');
+            allRenderedPages.push({
+              title: pageNote.title || 'Cornell Çalışma Notu',
+              subject: pageNote.subject || 'Genel',
+              date: pageNote.date || '',
+              rows: pRows,
+              summary: pageSummary,
+              images: lpIdx === localPages.length - 1 ? (pageNote.images || []) : [],
+              isFirst: allRenderedPages.length === 0
+            });
+          });
+        });
+
+        const totalPages = allRenderedPages.length;
+        const container = document.createElement('div');
+        container.style.width = '750px';
+        container.style.background = '#FFFFFF';
+        container.style.color = '#111827';
+        container.style.fontFamily = "'Inter', Arial, sans-serif";
+
+        let pagesHtml = '';
+        allRenderedPages.forEach((pg, pIdx) => {
+          const isLast = pIdx === totalPages - 1;
+          const pbStyle = isLast ? '' : 'page-break-after: always;';
+          const rowsHtml = pg.rows.map(r => `
+            <tr>
+              <td style="width: 28%; vertical-align: top; padding: 9px 11px; border: 1px solid #374151; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: #111827; white-space: pre-wrap;">${formatRichText(r.cue || '-')}</td>
+              <td style="width: 72%; vertical-align: top; padding: 9px 12px; border: 1px solid #374151; font-size: 11.5px; line-height: 1.5; color: #1F2937; white-space: pre-wrap;">${formatRichText(r.note || '-')}</td>
+            </tr>
+          `).join('');
+
+          pagesHtml += `
+            <div style="padding: 20px 24px; ${pbStyle}">
+              <div style="margin-bottom: 10px;">
+                <div style="font-size: ${pg.isFirst ? '19px' : '14px'}; font-weight: 700; color: #111827;">${escapeHtml(pg.title)}</div>
+                ${pg.isFirst ? `<div style="font-size: 11px; color: #4B5563; margin-top: 3px;">Cornell formatı | Ders: ${escapeHtml(pg.subject)} | Tarih: ${escapeHtml(pg.date)}</div>` : ''}
+              </div>
+              <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                <tbody>
+                  ${rowsHtml}
+                </tbody>
+              </table>
+              ${(pg.images && pg.images.length) ? `
+                <div style="border: 1px solid #374151; border-top: none; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; background: #FFFFFF;">
+                  ${pg.images.map(src => `<img src="${src}" style="max-height: 160px; max-width: 100%; border: 1px solid #D1D5DB; border-radius: 4px;" />`).join('')}
+                </div>` : ''}
+              ${pg.summary ? `
+                <div style="border: 1px solid #374151; border-top: none; padding: 10px 12px; font-size: 11.5px; line-height: 1.5; color: #111827; background: #FAFAFA;">
+                  <strong>ÖZET:</strong> <span style="white-space: pre-wrap;">${formatRichText(pg.summary)}</span>
+                </div>
+              ` : ''}
+              <div style="margin-top: 14px; text-align: center; font-size: 10px; color: #6B7280;">
+                ${escapeHtml(getBaseTitle(pg.title))} | Sayfa ${pIdx + 1} / ${totalPages}
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = pagesHtml;
+
+        try {
+          await window.html2pdf()
+            .set({
+              margin: [4, 4, 4, 4],
+              filename: `${slug}.pdf`,
+              image: { type: 'jpeg', quality: 0.96 },
+              html2canvas: { scale: 2, useCORS: true },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: ['css', 'legacy'] }
+            })
+            .from(container)
+            .save();
+          showToast('Çok sayfalı Cornell PDF indirildi');
+        } catch (err) {
+          showToast('PDF oluşturulamadı, yazdırma penceresi açılıyor...');
+          window.print();
+        } finally {
+          downloadPdfBtn.disabled = false;
+          downloadPdfBtn.innerHTML = originalText;
+        }
+      });
+
+      // Turkish Voice Command Processor
+      function applyTurkishVoiceCommands(rawText) {
+        if (!voiceCommandsToggle.checked) return rawText;
+        let t = ' ' + rawText + ' ';
+        const replacements = [
+          [/\byeni paragraf\b/gi, '\n\n'],
+          [/\byeni satır\b/gi, '\n'],
+          [/\balt satır\b/gi, '\n'],
+          [/\bmadde işareti\b/gi, '\n• '],
+          [/\byeni madde\b/gi, '\n• '],
+          [/\bsoru işareti\b/gi, '?'],
+          [/\bünlem işareti\b/gi, '!'],
+          [/\biki nokta\b/gi, ':'],
+          [/\bvirgül\b/gi, ','],
+          [/\bnokta\b/gi, '.']
+        ];
+        replacements.forEach(([regex, rep]) => {
+          t = t.replace(regex, rep);
+        });
+        // Clean spaces before punctuation
+        t = t.replace(/\s+([.,!?:])/g, '$1');
+        return t.trim();
+      }
+
+      let autoTurkishEnabled = true;
+      const autoTurkishToggleBtn = document.getElementById('autoTurkishToggleBtn');
+      const fixTurkishNowBtn = document.getElementById('fixTurkishNowBtn');
+
+      const TURKISH_WORD_FIXES = [
+        [/\bbirşey\b/gi, 'bir şey'],
+        [/\bherşey\b/gi, 'her şey'],
+        [/\bhiçbirşey\b/gi, 'hiçbir şey'],
+        [/\bbişey\b/gi, 'bir şey'],
+        [/\byalnış\b/gi, 'yanlış'],
+        [/\byanlız\b/gi, 'yalnız'],
+        [/\bherkez\b/gi, 'herkes'],
+        [/\bşarz\b/gi, 'şarj'],
+        [/\bmalesef\b/gi, 'maalesef'],
+        [/\bdeyil\b/gi, 'değil'],
+        [/\bhiç bir\b/gi, 'hiçbir'],
+        [/\bbir çok\b/gi, 'birçok'],
+        [/\bbir kaç\b/gi, 'birkaç'],
+        [/\bpek çok\b/gi, 'pek çok'],
+        [/\bfarketti\b/gi, 'fark etti'],
+        [/\bfarkettim\b/gi, 'fark ettim'],
+        [/\bterketti\b/gi, 'terk etti'],
+        [/\byada\b/gi, 'ya da']
+      ];
+
+      function preserveCaseReplace(match, replacement) {
+        const first = match.charAt(0);
+        if (first === first.toLocaleUpperCase('tr-TR') && first !== first.toLocaleLowerCase('tr-TR')) {
+          return replacement.charAt(0).toLocaleUpperCase('tr-TR') + replacement.slice(1);
+        }
+        return replacement;
+      }
+
+      function fixTurkishText(text, isFullPass) {
+        if (!text) return text;
+        let out = text;
+
+        if (isFullPass) {
+          out = out.replace(/[ \t]+([.,!?:;])/g, '$1');
+          out = out.replace(/([.,!?;])([A-Za-zÇĞİÖŞÜçğıöşü])/g, '$1 $2');
+          out = out.replace(/[ \t]{2,}/g, ' ');
+        }
+
+        // Common Turkish orthography fixes
+        TURKISH_WORD_FIXES.forEach(([regex, rep]) => {
+          out = out.replace(regex, (m) => preserveCaseReplace(m, rep));
+        });
+
+        // Capitalize first letter of text, after . ! ? or newline, or after bullet/marker
+        out = out.replace(/(^|[.!?]\s+|\n\s*|(?:•|★\s*Önemli:|❓\s*Soru:|##)\s+)([a-zçğıöşü])/g, (m, prefix, ch) => {
+          return prefix + ch.toLocaleUpperCase('tr-TR');
+        });
+
+        return out;
+      }
+
+      autoTurkishToggleBtn.addEventListener('click', () => {
+        autoTurkishEnabled = !autoTurkishEnabled;
+        autoTurkishToggleBtn.textContent = autoTurkishEnabled ? 'Oto Yazım: Açık' : 'Oto Yazım: Kapalı';
+        autoTurkishToggleBtn.className = autoTurkishEnabled
+          ? 'px-2 py-1 rounded bg-emerald-50 border border-emerald-400 text-emerald-800 font-medium transition'
+          : 'px-2 py-1 rounded bg-white border border-stone-200 text-stone-500 transition';
+        showToast(autoTurkishEnabled ? 'Otomatik Türkçe yazım düzeltme açıldı' : 'Otomatik Türkçe yazım düzeltme kapatıldı');
+      });
+
+      fixTurkishNowBtn.addEventListener('click', () => {
+        cuesInput.value = fixTurkishText(cuesInput.value, true);
+        notesInput.value = fixTurkishText(notesInput.value, true);
+        summaryInput.value = fixTurkishText(summaryInput.value, true);
+        syncFromInputs();
+        showToast('Türkçe yazım ve cümle başları düzeltildi');
+      });
+
+      [cuesInput, notesInput, summaryInput].forEach(ta => {
+        ta.addEventListener('blur', () => {
+          if (!autoTurkishEnabled) return;
+          const curVal = ta.value;
+          const fixed = fixTurkishText(curVal, false);
+          if (fixed !== curVal) {
+            ta.value = fixed;
+            syncFromInputs();
+          }
+        });
+      });
+
+      const autoPunctuationToggle = document.getElementById('autoPunctuationToggle');
+
+      function autoPunctuateTurkish(raw) {
+        let t = (raw || '').trim();
+        if (!t) return t;
+
+        // Add comma after introductory words if followed by another word
+        t = t.replace(/^(örneğin|mesela|ayrıca|kısacası|sonuç olarak|öte yandan|dolayısıyla|ancak|fakat)\s+(?=[a-zçğıöşüA-ZÇĞİÖŞÜ])/i, (m, w) => w + ', ');
+
+        // Add comma before mid-sentence conjunctions if not already preceded by punctuation
+        t = t.replace(/([^.,!?;:\s])\s+(ama|fakat|lakin|ancak|çünkü|dolayısıyla|yani|örneğin|mesela)\b/gi, '$1, $2');
+
+        // If segment doesn't end with punctuation, decide between ? and .
+        if (!/[.,!?;:]$/.test(t)) {
+          const words = t.split(/\s+/);
+          const isQuestion = /\b(mı|mi|mu|mü|mısın|misin|musun|müsün|mıdır|midir|mudur|müdür|nedir|kimdir|neden|niçin|niye|nasıl|nerede|nereye|nereden|ne zaman|hangi|kaç|acaba)\b/i.test(t);
+          if (isQuestion) {
+            t += '?';
+          } else if (words.length >= 2) {
+            t += '.';
+          }
+        }
+        return t;
+      }
+
+      function appendDictatedText(text) {
+        let processed = applyTurkishVoiceCommands(text);
+        if (!processed) return;
+        if (autoPunctuationToggle && autoPunctuationToggle.checked) {
+          processed = autoPunctuateTurkish(processed);
+        }
+        const ta = getTargetTextarea();
+        const cur = ta.value;
+        let spacer = '';
+        if (cur.length > 0 && !cur.endsWith('\n') && !cur.endsWith(' ') && !/^[.,!?:]/.test(processed)) {
+          spacer = ' ';
+        }
+        const combined = cur + spacer + processed;
+        ta.value = autoTurkishEnabled ? fixTurkishText(combined, true) : combined;
+        ta.scrollTop = ta.scrollHeight;
+        syncFromInputs();
+      }
+
+      // Speech Recognition setup
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function setRecordingUI(active) {
+        isRecording = active;
+        if (active) {
+          micToggleBtn.classList.remove('bg-amber-700', 'hover:bg-amber-800');
+          micToggleBtn.classList.add('bg-red-600', 'hover:bg-red-700', 'mic-recording');
+          micBtnLabel.textContent = 'Dinleniyor...';
+          dictationBar.classList.remove('hidden');
+        } else {
+          micToggleBtn.classList.remove('bg-red-600', 'hover:bg-red-700', 'mic-recording');
+          micToggleBtn.classList.add('bg-amber-700', 'hover:bg-amber-800');
+          micBtnLabel.textContent = 'Türkçe Dikte';
+          dictationBar.classList.add('hidden');
+          interimPreview.textContent = 'Konuşmaya başlayabilirsiniz...';
+        }
+      }
+
+      function showSpeechNotice(msg) {
+        speechNoticeText.textContent = msg;
+        speechNotice.classList.remove('hidden');
+      }
+
+      function startDictation() {
+        if (!SpeechRecognitionAPI) {
+          showSpeechNotice('Tarayıcınız Web Speech API Türkçe dikteyi desteklemiyor (Chrome veya Edge önerilir). Yine de örnek dikte akışını test edebilir veya dosyayı indirip kullanabilirsiniz.');
+          return;
+        }
+
+        if (!recognition) {
+          recognition = new SpeechRecognitionAPI();
+          recognition.lang = 'tr-TR';
+          recognition.continuous = true;
+          recognition.interimResults = true;
+
+          recognition.onstart = () => {
+            setRecordingUI(true);
+            speechNotice.classList.add('hidden');
+          };
+
+          recognition.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const res = event.results[i];
+              if (res.isFinal) {
+                pendingInterim = '';
+                appendDictatedText(res[0].transcript);
+              } else {
+                interim += res[0].transcript;
+              }
+            }
+            pendingInterim = interim;
+            interimPreview.textContent = interim || 'Dinleniyor...';
+          };
+
+          recognition.onerror = (event) => {
+            if (pendingInterim.trim()) {
+              appendDictatedText(pendingInterim);
+              pendingInterim = '';
+            }
+            setRecordingUI(false);
+            if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+              showSpeechNotice('Mikrofon izni verilmedi veya bu önizleme penceresinde mikrofon engellendi. Dosyayı indirip Chrome/Edge tarayıcısında açarak canlı dikteyi kullanabilirsiniz.');
+            } else if (event.error === 'no-speech') {
+              showToast('Ses algılanamadı, tekrar deneyin.');
+            } else {
+              showSpeechNotice(`Dikte başlatılamadı (${event.error}). İsterseniz "Örnek Dikte Dene" ile akışı test edebilirsiniz.`);
+            }
+          };
+
+          recognition.onend = () => {
+            if (pendingInterim.trim()) {
+              appendDictatedText(pendingInterim);
+              pendingInterim = '';
+            }
+            if (isRecording) {
+              // Auto-restart if user didn't explicitly stop
+              try {
+                recognition.start();
+              } catch (e) {
+                setRecordingUI(false);
+              }
+            }
+          };
+        }
+
+        try {
+          recognition.start();
+        } catch (e) {
+          showSpeechNotice('Mikrofon başlatılamadı. Dosyayı indirip tarayıcıda açarak dikteyi kullanabilirsiniz.');
+        }
+      }
+
+      function stopDictation() {
+        isRecording = false;
+        if (pendingInterim.trim()) {
+          appendDictatedText(pendingInterim);
+          pendingInterim = '';
+        }
+        if (recognition) {
+          try { recognition.stop(); } catch (e) {}
+        }
+        setRecordingUI(false);
+      }
+
+      micToggleBtn.addEventListener('click', () => {
+        if (isRecording) stopDictation();
+        else startDictation();
+      });
+
+      stopMicBarBtn.addEventListener('click', stopDictation);
+
+      document.querySelectorAll('.section-mic-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setTarget(btn.dataset.micSection);
+          if (!isRecording) startDictation();
+        });
+      });
+
+      dismissNoticeBtn.addEventListener('click', () => {
+        speechNotice.classList.add('hidden');
+      });
+
+      // Demo Dictation Simulation (lets user test Turkish dictation flow even without mic)
+      function runDemoDictation() {
+        if (demoTimer) {
+          clearInterval(demoTimer);
+          demoTimer = null;
+        }
+        setTarget('notes');
+        dictationBar.classList.remove('hidden');
+        const phrases = [
+          'yeni satır',
+          '• Kısa süreli bellek bilgiyi yaklaşık 20 saniye tutar nokta',
+          'yeni satır',
+          '• Tekrar ve anlamlandırma ile uzun süreli belleğe aktarılır nokta'
+        ];
+        let idx = 0;
+        interimPreview.textContent = 'Örnek Türkçe dikte simülasyonu çalışıyor...';
+        demoTimer = setInterval(() => {
+          if (idx >= phrases.length) {
+            clearInterval(demoTimer);
+            demoTimer = null;
+            dictationBar.classList.add('hidden');
+            showToast('Örnek dikte tamamlandı');
+            return;
+          }
+          const phrase = phrases[idx++];
+          interimPreview.textContent = phrase;
+          appendDictatedText(phrase);
+        }, 900);
+      }
+
+      demoDictateBtn.addEventListener('click', runDemoDictation);
+      demoDictateQuickBtn.addEventListener('click', runDemoDictation);
+
+      // Tab Audio Capture & AI Transcription
+      const TAB_API_STORAGE = 'cornell_stt_config_v1';
+      const tabAudioBtn = document.getElementById('tabAudioBtn');
+      const tabAudioModal = document.getElementById('tabAudioModal');
+      const closeTabModalBtn = document.getElementById('closeTabModalBtn');
+      const cancelTabModalBtn = document.getElementById('cancelTabModalBtn');
+      const startTabCaptureBtn = document.getElementById('startTabCaptureBtn');
+      const sttProviderSelect = document.getElementById('sttProviderSelect');
+      const sttApiKeyInput = document.getElementById('sttApiKeyInput');
+      const apiKeyGroup = document.getElementById('apiKeyGroup');
+
+      const tabRecordingBar = document.getElementById('tabRecordingBar');
+      const tabTimerDisplay = document.getElementById('tabTimerDisplay');
+      const tabTranscribeStatus = document.getElementById('tabTranscribeStatus');
+      const stopTabTranscribeBtn = document.getElementById('stopTabTranscribeBtn');
+      const cancelTabRecordBtn = document.getElementById('cancelTabRecordBtn');
+
+      let tabStream = null;
+      let mediaRecorder = null;
+      let tabAudioChunks = [];
+      let tabTimerInterval = null;
+      let tabSeconds = 0;
+      let tabCancelled = false;
+
+      function loadSttConfig() {
+        try {
+          const raw = localStorage.getItem(TAB_API_STORAGE);
+          if (raw) {
+            const cfg = JSON.parse(raw);
+            if (cfg.provider) sttProviderSelect.value = cfg.provider;
+            if (cfg.apiKey) sttApiKeyInput.value = cfg.apiKey;
+          }
+        } catch (e) {}
+        apiKeyGroup.classList.toggle('hidden', sttProviderSelect.value === 'record_only');
+      }
+
+      function saveSttConfig() {
+        try {
+          localStorage.setItem(TAB_API_STORAGE, JSON.stringify({
+            provider: sttProviderSelect.value,
+            apiKey: sttApiKeyInput.value.trim()
+          }));
+        } catch (e) {}
+      }
+
+      sttProviderSelect.addEventListener('change', () => {
+        apiKeyGroup.classList.toggle('hidden', sttProviderSelect.value === 'record_only');
+        saveSttConfig();
+      });
+
+      tabAudioBtn.addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          stopTabTranscribeBtn.click();
+          return;
+        }
+        loadSttConfig();
+        tabAudioModal.classList.remove('hidden');
+      });
+
+      [closeTabModalBtn, cancelTabModalBtn].forEach(btn => {
+        btn.addEventListener('click', () => tabAudioModal.classList.add('hidden'));
+      });
+
+      function cleanupTabStream() {
+        clearInterval(tabTimerInterval);
+        tabTimerInterval = null;
+        if (tabStream) {
+          tabStream.getTracks().forEach(t => t.stop());
+          tabStream = null;
+        }
+        tabRecordingBar.classList.add('hidden');
+        tabAudioBtn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-700');
+      }
+
+      function appendToNotesSection(text) {
+        let clean = (text || '').trim();
+        if (!clean) return;
+        if (autoTurkishEnabled) clean = fixTurkishText(clean, true);
+        const cur = notesInput.value;
+        const sep = cur.length > 0 && !cur.endsWith('\n') ? '\n\n' : '';
+        notesInput.value = cur + sep + clean;
+        notesInput.scrollTop = notesInput.scrollHeight;
+        syncFromInputs();
+      }
+
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const res = reader.result || '';
+            const idx = res.indexOf(',');
+            resolve(idx >= 0 ? res.slice(idx + 1) : res);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      async function transcribeTabBlob(blob) {
+        const provider = sttProviderSelect.value;
+        const apiKey = sttApiKeyInput.value.trim();
+
+        if (provider === 'record_only' || !apiKey) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ders-kaydi-${Date.now()}.webm`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(apiKey ? 'Ses kaydı indirildi' : 'API anahtarı girilmediği için ses kaydı .webm olarak indirildi');
+          return;
+        }
+
+        tabRecordingBar.classList.remove('hidden');
+        tabTranscribeStatus.textContent = 'Ses Türkçe metne çevriliyor...';
+        stopTabTranscribeBtn.disabled = true;
+
+        try {
+          let transcript = '';
+          if (provider === 'gemini') {
+            const b64 = await blobToBase64(blob);
+            const mimeType = (blob.type || 'audio/webm').split(';')[0];
+            const resp = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{
+                    parts: [
+                      { text: 'Bu ses kaydındaki Türkçe konuşmayı eksiksiz, düzgün noktalama işaretleriyle ve gerekiyorsa madde işaretleriyle yazıya dök. Yalnızca metni döndür.' },
+                      { inlineData: { mimeType, data: b64 } }
+                    ]
+                  }]
+                })
+              }
+            );
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error?.message || 'Gemini API hatası');
+            transcript = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+          } else if (provider === 'openai') {
+            const form = new FormData();
+            form.append('file', blob, 'sekme-sesi.webm');
+            form.append('model', 'whisper-1');
+            form.append('language', 'tr');
+            const resp = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+              method: 'POST',
+              headers: { 'Authorization': `Bearer ${apiKey}` },
+              body: form
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error?.message || 'OpenAI API hatası');
+            transcript = data.text || '';
+          }
+
+          if (transcript.trim()) {
+            appendToNotesSection(transcript);
+            showToast("Sekme sesi Notlar'a eklendi");
+          } else {
+            showToast('Ses kaydından metin çıkarılamadı');
+          }
+        } catch (err) {
+          showSpeechNotice(`Sekme sesi metne çevrilemedi: ${err.message}`);
+        } finally {
+          stopTabTranscribeBtn.disabled = false;
+          tabTranscribeStatus.textContent = 'Hazır olduğunda "Durdur ve Notlar\'a Yaz"a basın';
+          tabRecordingBar.classList.add('hidden');
+        }
+      }
+
+      startTabCaptureBtn.addEventListener('click', async () => {
+        saveSttConfig();
+        tabAudioModal.classList.add('hidden');
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+          showSpeechNotice('Tarayıcınız veya bu önizleme penceresi sekme sesi yakalamayı desteklemiyor. Dosyayı indirip Chrome veya Edge tarayıcısında açarak kullanabilirsiniz.');
+          return;
+        }
+
+        try {
+          tabStream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: true
+          });
+        } catch (err) {
+          showSpeechNotice('Sekme paylaşımı iptal edildi veya bu önizleme penceresinde engellendi. Dosyayı indirip Chrome/Edge tarayıcısında açarak sekme sesini yakalayabilirsiniz.');
+          return;
+        }
+
+        const audioTracks = tabStream.getAudioTracks();
+        if (audioTracks.length === 0) {
+          cleanupTabStream();
+          showSpeechNotice('Seçilen sekmede ses paylaşılmadı. Lütfen pencereden "Sekme sesini de paylaş" kutucuğunu işaretleyerek tekrar deneyin.');
+          return;
+        }
+
+        // Stop video track immediately; only keep audio for recording
+        tabStream.getVideoTracks().forEach(vt => vt.stop());
+        const audioOnlyStream = new MediaStream(audioTracks);
+
+        tabAudioChunks = [];
+        tabCancelled = false;
+        tabSeconds = 0;
+        tabTimerDisplay.textContent = '00:00';
+
+        try {
+          mediaRecorder = new MediaRecorder(audioOnlyStream);
+        } catch (e) {
+          cleanupTabStream();
+          showSpeechNotice('Ses kaydedici başlatılamadı.');
+          return;
+        }
+
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) tabAudioChunks.push(ev.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          const chunks = tabAudioChunks.slice();
+          const cancelled = tabCancelled;
+          cleanupTabStream();
+          if (!cancelled && chunks.length > 0) {
+            const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            transcribeTabBlob(blob);
+          }
+        };
+
+        audioTracks[0].addEventListener('ended', () => {
+          if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+          }
+        });
+
+        mediaRecorder.start(1000);
+        tabRecordingBar.classList.remove('hidden');
+        tabAudioBtn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-700');
+
+        tabTimerInterval = setInterval(() => {
+          tabSeconds++;
+          const m = String(Math.floor(tabSeconds / 60)).padStart(2, '0');
+          const sec = String(tabSeconds % 60).padStart(2, '0');
+          tabTimerDisplay.textContent = `${m}:${sec}`;
+        }, 1000);
+      });
+
+      stopTabTranscribeBtn.addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+      });
+
+      cancelTabRecordBtn.addEventListener('click', () => {
+        tabCancelled = true;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        } else {
+          cleanupTabStream();
+        }
+        showToast('Sekme sesi kaydı iptal edildi');
+      });
+
+      // Pomodoro Timer Logic
+      const POMO_STORAGE_KEY = 'cornell_pomodoro_v1';
+      const pomodoroToggleBtn = document.getElementById('pomodoroToggleBtn');
+      const pomodoroTopTime = document.getElementById('pomodoroTopTime');
+      const pomodoroBar = document.getElementById('pomodoroBar');
+      const pomoPhaseBadge = document.getElementById('pomoPhaseBadge');
+      const pomoBigTime = document.getElementById('pomoBigTime');
+      const pomoStartPauseBtn = document.getElementById('pomoStartPauseBtn');
+      const pomoResetBtn = document.getElementById('pomoResetBtn');
+      const pomoCloseBarBtn = document.getElementById('pomoCloseBarBtn');
+      const pomoBreakModeBtn = document.getElementById('pomoBreakModeBtn');
+      const pomoDoneCount = document.getElementById('pomoDoneCount');
+
+      let pomoWorkMins = 25;
+      let pomoBreakMins = 5;
+      let pomoPhase = 'work'; // 'work' | 'break'
+      let pomoRemainingSec = 25 * 60;
+      let pomoRunning = false;
+      let pomoInterval = null;
+      let pomoCompleted = 0;
+
+      function loadPomoCount() {
+        try {
+          const val = Number(localStorage.getItem(POMO_STORAGE_KEY) || 0);
+          if (!isNaN(val)) pomoCompleted = val;
+        } catch (e) {}
+        pomoDoneCount.textContent = String(pomoCompleted);
+      }
+
+      function savePomoCount() {
+        try {
+          localStorage.setItem(POMO_STORAGE_KEY, String(pomoCompleted));
+        } catch (e) {}
+        pomoDoneCount.textContent = String(pomoCompleted);
+      }
+
+      function playPomoChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.6);
+        } catch (e) {}
+      }
+
+      function formatPomo(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+      }
+
+      function updatePomoUI() {
+        const formatted = formatPomo(pomoRemainingSec);
+        pomodoroTopTime.textContent = formatted;
+        pomoBigTime.textContent = formatted;
+        pomoStartPauseBtn.textContent = pomoRunning ? 'Duraklat' : 'Başlat';
+        if (pomoPhase === 'work') {
+          pomoPhaseBadge.textContent = 'Odaklanma';
+          pomoPhaseBadge.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-white font-semibold';
+        } else {
+          pomoPhaseBadge.textContent = 'Mola';
+          pomoPhaseBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-white font-semibold';
+        }
+        pomodoroToggleBtn.classList.toggle('bg-rose-50', pomoRunning);
+        pomodoroToggleBtn.classList.toggle('border-rose-400', pomoRunning);
+        pomodoroToggleBtn.classList.toggle('text-rose-800', pomoRunning);
+      }
+
+      function stopPomoTimer() {
+        pomoRunning = false;
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        updatePomoUI();
+      }
+
+      function startPomoTimer() {
+        if (pomoRunning) return;
+        pomoRunning = true;
+        clearInterval(pomoInterval);
+        pomoInterval = setInterval(() => {
+          if (pomoRemainingSec > 0) {
+            pomoRemainingSec--;
+            updatePomoUI();
+          } else {
+            playPomoChime();
+            if (pomoPhase === 'work') {
+              pomoCompleted++;
+              savePomoCount();
+              pomoPhase = 'break';
+              pomoRemainingSec = pomoBreakMins * 60;
+              showToast('Odaklanma tamamlandı! Mola zamanı.');
+            } else {
+              pomoPhase = 'work';
+              pomoRemainingSec = pomoWorkMins * 60;
+              showToast('Mola bitti! Yeni odaklanma başlıyor.');
+            }
+            updatePomoUI();
+          }
+        }, 1000);
+        updatePomoUI();
+      }
+
+      pomodoroToggleBtn.addEventListener('click', () => {
+        pomodoroBar.classList.toggle('hidden');
+      });
+
+      pomoCloseBarBtn.addEventListener('click', () => {
+        pomodoroBar.classList.add('hidden');
+      });
+
+      pomoStartPauseBtn.addEventListener('click', () => {
+        if (pomoRunning) stopPomoTimer();
+        else startPomoTimer();
+      });
+
+      pomoResetBtn.addEventListener('click', () => {
+        stopPomoTimer();
+        pomoRemainingSec = (pomoPhase === 'work' ? pomoWorkMins : pomoBreakMins) * 60;
+        updatePomoUI();
+      });
+
+      pomoBreakModeBtn.addEventListener('click', () => {
+        stopPomoTimer();
+        pomoPhase = pomoPhase === 'work' ? 'break' : 'work';
+        pomoRemainingSec = (pomoPhase === 'work' ? pomoWorkMins : pomoBreakMins) * 60;
+        updatePomoUI();
+      });
+
+      document.querySelectorAll('.pomo-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopPomoTimer();
+          pomoWorkMins = Number(btn.dataset.pomoWork) || 25;
+          pomoBreakMins = Number(btn.dataset.pomoBreak) || 5;
+          pomoPhase = 'work';
+          pomoRemainingSec = pomoWorkMins * 60;
+          document.querySelectorAll('.pomo-preset').forEach(b => {
+            b.classList.toggle('border-rose-300', b === btn);
+            b.classList.toggle('text-rose-900', b === btn);
+            b.classList.toggle('border-rose-200', b !== btn);
+            b.classList.toggle('text-stone-700', b !== btn);
+          });
+          updatePomoUI();
+        });
+      });
+
+      loadPomoCount();
+      updatePomoUI();
+
+      // AI Cues & Summary Generator (based on Right-Column Notes)
+      const aiCuesBtn = document.getElementById('aiCuesBtn');
+      const aiSummaryBtn = document.getElementById('aiSummaryBtn');
+
+      function getSavedAiConfig() {
+        try {
+          const raw = localStorage.getItem(TAB_API_STORAGE);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { provider: 'gemini', apiKey: '' };
+      }
+
+      function localSmartCues(notesText) {
+        const lines = notesText
+          .split(/[\n\.!?]+/)
+          .map(l => l.replace(/^[•\-*★❓\s]+/, '').replace(/^Önemli:\s*/i, '').replace(/^Soru:\s*/i, '').trim())
+          .filter(l => l.length > 12);
+
+        if (lines.length === 0) return '• Ana kavramları buraya ekleyin.';
+
+        const cues = [];
+        const used = new Set();
+        lines.forEach(line => {
+          if (cues.length >= 5) return;
+          const words = line.split(/\s+/);
+          let cue = '';
+          if (line.includes(':')) {
+            const topic = line.split(':')[0].trim();
+            if (topic.length > 2 && topic.length < 45) {
+              cue = `❓ ${topic} nedir / neyi ifade eder?`;
+            }
+          }
+          if (!cue) {
+            const shortPhrase = words.slice(0, Math.min(5, words.length)).join(' ');
+            cue = cues.length % 2 === 0
+              ? `❓ ${shortPhrase} hakkında temel nokta nedir?`
+              : `• ${shortPhrase}`;
+          }
+          const key = cue.toLocaleLowerCase('tr-TR');
+          if (!used.has(key)) {
+            used.add(key);
+            cues.push(cue);
+          }
+        });
+        return cues.join('\n\n');
+      }
+
+      function localSmartSummary(notesText) {
+        const rawLines = notesText
+          .split(/[\n]+/)
+          .map(l => l.replace(/^[•\-*★❓\s]+/, '').trim())
+          .filter(l => l.length > 15);
+
+        if (rawLines.length === 0) return notesText.trim();
+
+        const scored = rawLines.map((line, idx) => {
+          let score = 0;
+          if (/önemli|temel|amaç|sonuç|özet|kısaca|nedeni|farkı/i.test(line)) score += 3;
+          if (idx === 0 || idx === rawLines.length - 1) score += 1;
+          if (line.length > 35 && line.length < 180) score += 2;
+          return { line, idx, score };
+        });
+
+        scored.sort((a, b) => b.score - a.score);
+        const top = scored.slice(0, Math.min(3, scored.length)).sort((a, b) => a.idx - b.idx);
+        return top.map(item => item.line.replace(/[.!?]*$/, '') + '.').join(' ');
+      }
+
+      async function generateWithAI(mode, btnEl) {
+        const notesText = notesInput.value.trim();
+        if (!notesText) {
+          showToast('Önce sağdaki Notlar kısmına ders notu ekleyin.');
+          notesInput.focus();
+          return;
+        }
+
+        const cfg = getSavedAiConfig();
+        const apiKey = (cfg.apiKey || '').trim();
+        const originalHtml = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<span>Hazırlanıyor...</span>';
+
+        const prompt = mode === 'cues'
+          ? `Aşağıdaki ders notlarına göre Cornell Not Tutma Tekniği'nin SOL SÜTUNU (İpuçları & Sorular) için 4-6 adet kısa, sınava yönelik çalışma sorusu ve anahtar kavram üret. Sadece madde işaretleri (• veya ❓) ile Türkçe yaz.\n\nNOTLAR:\n${notesText}`
+          : `Aşağıdaki ders notlarına göre Cornell Not Tutma Tekniği'nin ALT BÖLÜMÜ (Özet) için sayfanın ana fikrini ve en kritik sonucunu veren 2-3 cümlelik akıcı bir Türkçe özet yaz. Sadece özet metnini döndür.\n\nNOTLAR:\n${notesText}`;
+
+        try {
+          let output = '';
+          let usedCloud = false;
+
+          if (apiKey && cfg.provider === 'gemini') {
+            const resp = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: prompt }] }]
+                })
+              }
+            );
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error?.message || 'Gemini API hatası');
+            output = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
+            usedCloud = true;
+          } else if (apiKey && cfg.provider === 'openai') {
+            const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+              },
+              body: JSON.stringify({
+                model: 'gpt-4o-mini',
+                messages: [{ role: 'user', content: prompt }],
+                temperature: 0.4
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error?.message || 'OpenAI API hatası');
+            output = data.choices?.[0]?.message?.content?.trim() || '';
+            usedCloud = true;
+          } else {
+            output = mode === 'cues' ? localSmartCues(notesText) : localSmartSummary(notesText);
+          }
+
+          if (output) {
+            if (mode === 'cues') {
+              cuesInput.value = output;
+            } else {
+              summaryInput.value = output;
+            }
+            syncFromInputs();
+            showToast(
+              usedCloud
+                ? (mode === 'cues' ? 'AI ile İpuçları & Sorular oluşturuldu' : 'AI ile Özet oluşturuldu')
+                : (mode === 'cues' ? 'Notlara göre İpuçları oluşturuldu (API anahtarı eklerseniz yapay zeka derinleşir)' : 'Notlara göre Özet oluşturuldu (API anahtarı eklerseniz yapay zeka derinleşir)')
+            );
+          }
+        } catch (err) {
+          // Graceful fallback to local smart analyzer if API fails
+          const fallback = mode === 'cues' ? localSmartCues(notesText) : localSmartSummary(notesText);
+          if (mode === 'cues') cuesInput.value = fallback;
+          else summaryInput.value = fallback;
+          syncFromInputs();
+          showToast(`API hatası nedeniyle yerel analiz uygulandı: ${err.message}`);
+        } finally {
+          btnEl.disabled = false;
+          btnEl.innerHTML = originalHtml;
+        }
+      }
+
+      const aiGroupNotesBtn = document.getElementById('aiGroupNotesBtn');
+
+      function localGroupNotes(notesText) {
+        const rawLines = notesText
+          .split('\n')
+          .map(l => l.trim())
+          .filter(l => l && !l.startsWith('## ') && !/^[─\-]{3,}$/.test(l));
+
+        if (rawLines.length === 0) return notesText;
+
+        const important = [];
+        const questions = [];
+        const topicMap = {};
+        const general = [];
+
+        rawLines.forEach(line => {
+          const clean = line.replace(/^[•\-*\s]+/, '').trim();
+          if (/^★|önemli|kritik|sınavda/i.test(clean)) {
+            important.push('• ' + clean.replace(/^★\s*Önemli:\s*/i, ''));
+          } else if (/^❓|\?$/.test(clean) || /^Soru:/i.test(clean)) {
+            questions.push('• ' + clean.replace(/^❓\s*Soru:\s*/i, ''));
+          } else if (clean.includes(':') && clean.indexOf(':') < 38) {
+            const colonIdx = clean.indexOf(':');
+            const heading = clean.slice(0, colonIdx).trim();
+            const rest = clean.slice(colonIdx + 1).trim();
+            if (!topicMap[heading]) topicMap[heading] = [];
+            topicMap[heading].push('• ' + (rest ? `${heading}: ${rest}` : clean));
+          } else {
+            general.push('• ' + clean);
+          }
+        });
+
+        const groups = [];
+        if (important.length) groups.push(important.join('\n'));
+        Object.keys(topicMap).forEach(k => {
+          groups.push(topicMap[k].join('\n'));
+        });
+        if (general.length) groups.push(general.join('\n'));
+        if (questions.length) groups.push(questions.join('\n'));
+        return groups.join('\n────────────────────\n');
+      }
+
+      aiGroupNotesBtn.addEventListener('click', async () => {
+        const notesText = notesInput.value.trim();
+        if (!notesText) {
+          showToast('Önce sağdaki Notlar kısmına not yazın veya dikte edin.');
+          notesInput.focus();
+          return;
+        }
+        const cfg = getSavedAiConfig();
+        const apiKey = (cfg.apiKey || '').trim();
+        const orig = aiGroupNotesBtn.innerHTML;
+        aiGroupNotesBtn.disabled = true;
+        aiGroupNotesBtn.innerHTML = '<span>Gruplanıyor...</span>';
+
+        const prompt = `Aşağıdaki dağınık veya dikte edilmiş ders notlarını hiçbir bilgiyi kaybetmeden anlamca ilişkili gruplara ayır. Kesinlikle başlık (## vb.) kullanma; her grubun maddelerini (• ...) yaz ve grupların arasına yalnızca "────────────────────" çizgisi koy. Yalnızca düzenlenmiş Türkçe notları döndür.\n\nNOTLAR:\n${notesText}`;
+
+        try {
+          let grouped = '';
+          let usedCloud = false;
+          if (apiKey && cfg.provider === 'gemini') {
+            const resp = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+              }
+            );
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error?.message || 'Gemini API hatası');
+            grouped = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim() || '';
+            usedCloud = true;
+          } else if (apiKey && cfg.provider === 'openai') {
+            const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKey}`
+              },
+              body: JSON.stringify({
+                model: 'gpt-4o-mini',
+                messages: [{ role: 'user', content: prompt }],
+                temperature: 0.3
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error?.message || 'OpenAI API hatası');
+            grouped = data.choices?.[0]?.message?.content?.trim() || '';
+            usedCloud = true;
+          } else {
+            grouped = localGroupNotes(notesText);
+          }
+
+          if (grouped) {
+            notesInput.value = grouped;
+            syncFromInputs();
+            showToast(usedCloud ? 'Notlar AI ile konu başlıklarına gruplandı' : 'Notlar konu başlıklarına gruplandı');
+          }
+        } catch (err) {
+          notesInput.value = localGroupNotes(notesText);
+          syncFromInputs();
+          showToast(`Yerel gruplama uygulandı (${err.message})`);
+        } finally {
+          aiGroupNotesBtn.disabled = false;
+          aiGroupNotesBtn.innerHTML = orig;
+        }
+      });
+
+      aiCuesBtn.addEventListener('click', () => generateWithAI('cues', aiCuesBtn));
+      aiSummaryBtn.addEventListener('click', () => generateWithAI('summary', aiSummaryBtn));
+
+      // Table Preview Mode (matches academic 2-column Cornell table layout)
+      const tablePreviewBtn = document.getElementById('tablePreviewBtn');
+      const cornellTablePreview = document.getElementById('cornellTablePreview');
+      const cornellEditorGrid = document.getElementById('cornellEditorGrid');
+      const summarySection = document.getElementById('summarySection');
+      let isTablePreview = false;
+
+      function renderTablePreview() {
+        const n = getActiveNote();
+        const splitBlocks = (txt) => (txt || '')
+          .split(/\n\s*[─\-]{3,}\s*\n|\n{2,}/)
+          .map(b => b.trim())
+          .filter(Boolean);
+        const cueBlocks = splitBlocks(n.cues);
+        const noteBlocks = splitBlocks(n.notes);
+        const count = Math.max(cueBlocks.length, noteBlocks.length, 1);
+
+        let rowsHtml = '';
+        for (let i = 0; i < count; i++) {
+          rowsHtml += `
+            <tr class="border-b border-stone-800">
+              <td class="w-[30%] align-top p-3 border-r border-stone-800 bg-[#F7F4EE] text-xs sm:text-sm font-bold text-stone-900 whitespace-pre-wrap">${formatRichText(cueBlocks[i] || '-')}</td>
+              <td class="w-[70%] align-top p-3 text-xs sm:text-sm text-stone-800 whitespace-pre-wrap ${studyMode && !notesRevealedTemp ? 'study-blurred' : ''}">${formatRichText(noteBlocks[i] || '-')}</td>
+            </tr>
+          `;
+        }
+
+        cornellTablePreview.innerHTML = `
+          <div class="border border-stone-800 rounded overflow-hidden">
+            <table class="w-full border-collapse">
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            ${(n.images && n.images.length) ? `<div class="p-3 border-t border-stone-800 flex flex-wrap gap-3 bg-white">${n.images.map(src => `<img src="${src}" class="max-h-48 rounded border border-stone-300" alt="Ekli görsel" />`).join('')}</div>` : ''}
+            <div class="p-3 bg-amber-50/40 text-xs sm:text-sm text-stone-800 border-t border-stone-800">
+              <strong class="text-stone-900">ÖZET:</strong> <span class="whitespace-pre-wrap">${formatRichText((n.summary || '').trim() || '-')}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      tablePreviewBtn.addEventListener('click', () => {
+        isTablePreview = !isTablePreview;
+        if (isTablePreview) {
+          renderTablePreview();
+          cornellEditorGrid.classList.add('hidden');
+          summarySection.classList.add('hidden');
+          cornellTablePreview.classList.remove('hidden');
+          tablePreviewBtn.classList.add('bg-stone-900', 'text-white', 'border-stone-900');
+          tablePreviewBtn.textContent = 'Düzenlemeye Dön';
+        } else {
+          cornellTablePreview.classList.add('hidden');
+          cornellEditorGrid.classList.remove('hidden');
+          summarySection.classList.remove('hidden');
+          tablePreviewBtn.classList.remove('bg-stone-900', 'text-white', 'border-stone-900');
+          tablePreviewBtn.textContent = 'Tablo Görünümü';
+        }
+      });
+
+      // Optional Dark Mode Toggle (keeps light mode as default)
+      const THEME_STORAGE_KEY = 'ays_notlar_theme_v1';
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+
+      function applyTheme(isDark) {
+        document.body.classList.toggle('dark-mode', isDark);
+        themeIcon.innerHTML = isDark ? '&#9728;&#65039;' : '&#127769;';
+      }
+
+      function loadTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_STORAGE_KEY);
+          applyTheme(saved === 'dark');
+        } catch (e) {
+          applyTheme(false);
+        }
+      }
+
+      themeToggleBtn.addEventListener('click', () => {
+        const isDark = !document.body.classList.contains('dark-mode');
+        applyTheme(isDark);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+
+      loadTheme();
+
+      // 1. JSON Backup & Restore
+      const exportBackupBtn = document.getElementById('exportBackupBtn');
+      const importBackupBtn = document.getElementById('importBackupBtn');
+      const importBackupInput = document.getElementById('importBackupInput');
+
+      exportBackupBtn.addEventListener('click', () => {
+        const payload = JSON.stringify({ exportedAt: new Date().toISOString(), notes }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ays-notlar-yedek-${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Tüm derslerin yedeği (.json) indirildi');
+      });
+
+      importBackupBtn.addEventListener('click', () => importBackupInput.click());
+      importBackupInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            const imported = Array.isArray(parsed) ? parsed : parsed.notes;
+            if (!Array.isArray(imported) || imported.length === 0) throw new Error('Geçersiz yedek');
+            notes = imported;
+            activeId = notes[0].id;
+            saveStorage();
+            renderActiveNote();
+            showToast(`${notes.length} not yedekten geri yüklendi`);
+          } catch (err) {
+            showToast('Yedek dosyası okunamadı');
+          }
+        };
+        reader.readAsText(file);
+        importBackupInput.value = '';
+      });
+
+      // 2. Audio File Upload (Safari / iPhone friendly)
+      const uploadAudioFileBtn = document.getElementById('uploadAudioFileBtn');
+      const audioFileInput = document.getElementById('audioFileInput');
+      uploadAudioFileBtn.addEventListener('click', () => audioFileInput.click());
+      audioFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        saveSttConfig();
+        tabAudioModal.classList.add('hidden');
+        const cfg = getSavedAiConfig();
+        if (!cfg.apiKey || sttProviderSelect.value === 'record_only') {
+          showSpeechNotice('Ses dosyasını metne çevirmek için Sekme Sesi penceresinden Gemini veya OpenAI API anahtarınızı girin.');
+          audioFileInput.value = '';
+          return;
+        }
+        await transcribeTabBlob(file);
+        audioFileInput.value = '';
+      });
+
+      // 3. Flashcard / Quiz Mode
+      const flashcardModeBtn = document.getElementById('flashcardModeBtn');
+      const flashcardModal = document.getElementById('flashcardModal');
+      const closeFlashcardBtn = document.getElementById('closeFlashcardBtn');
+      const fcProgressLabel = document.getElementById('fcProgressLabel');
+      const fcSideBadge = document.getElementById('fcSideBadge');
+      const fcCardContent = document.getElementById('fcCardContent');
+      const fcScoreLabel = document.getElementById('fcScoreLabel');
+      const fcFlipBtn = document.getElementById('fcFlipBtn');
+      const fcReviewBtn = document.getElementById('fcReviewBtn');
+      const fcKnownBtn = document.getElementById('fcKnownBtn');
+
+      let fcDeck = [];
+      let fcIdx = 0;
+      let fcFlipped = false;
+      let fcKnown = 0;
+      let fcReview = 0;
+
+      function renderFlashcard() {
+        if (fcDeck.length === 0) return;
+        const card = fcDeck[fcIdx];
+        fcProgressLabel.textContent = `Kart ${fcIdx + 1} / ${fcDeck.length}`;
+        fcScoreLabel.textContent = `Bildim: ${fcKnown} · Tekrar: ${fcReview}`;
+        if (!fcFlipped) {
+          fcSideBadge.textContent = 'Soru / İpucu';
+          fcSideBadge.className = 'inline-block px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wider mb-2';
+          fcCardContent.textContent = card.front;
+          fcFlipBtn.textContent = 'Cevabı Göster';
+        } else {
+          fcSideBadge.textContent = 'Not / Cevap';
+          fcSideBadge.className = 'inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold uppercase tracking-wider mb-2';
+          fcCardContent.textContent = card.back;
+          fcFlipBtn.textContent = 'Soruyu Göster';
+        }
+      }
+
+      flashcardModeBtn.addEventListener('click', () => {
+        const n = getActiveNote();
+        const splitBlocks = (txt) => (txt || '')
+          .split(/\n\s*[─\-]{3,}\s*\n|\n{2,}/)
+          .map(b => b.trim())
+          .filter(Boolean);
+        const cues = splitBlocks(n.cues);
+        const noteBlocks = splitBlocks(n.notes);
+        const count = Math.max(cues.length, noteBlocks.length);
+        fcDeck = [];
+        for (let i = 0; i < count; i++) {
+          if (cues[i] || noteBlocks[i]) {
+            fcDeck.push({
+              front: cues[i] || `Bölüm ${i + 1} hakkında ne biliyorsun?`,
+              back: noteBlocks[i] || n.summary || 'Not eklenmemiş.'
+            });
+          }
+        }
+        if (fcDeck.length === 0) {
+          showToast('Kart oluşturmak için önce İpuçları veya Notlar ekleyin.');
+          return;
+        }
+        fcIdx = 0;
+        fcFlipped = false;
+        fcKnown = 0;
+        fcReview = 0;
+        renderFlashcard();
+        flashcardModal.classList.remove('hidden');
+      });
+
+      closeFlashcardBtn.addEventListener('click', () => flashcardModal.classList.add('hidden'));
+      fcFlipBtn.addEventListener('click', () => {
+        fcFlipped = !fcFlipped;
+        renderFlashcard();
+      });
+      fcKnownBtn.addEventListener('click', () => {
+        fcKnown++;
+        if (fcIdx < fcDeck.length - 1) {
+          fcIdx++;
+          fcFlipped = false;
+          renderFlashcard();
+        } else {
+          flashcardModal.classList.add('hidden');
+          showToast(`Kartlar tamamlandı! Bildim: ${fcKnown}, Tekrar: ${fcReview}`);
+        }
+      });
+      fcReviewBtn.addEventListener('click', () => {
+        fcReview++;
+        if (fcIdx < fcDeck.length - 1) {
+          fcIdx++;
+          fcFlipped = false;
+          renderFlashcard();
+        } else {
+          flashcardModal.classList.add('hidden');
+          showToast(`Kartlar tamamlandı! Bildim: ${fcKnown}, Tekrar: ${fcReview}`);
+        }
+      });
+
+      // 4. Image / Slide Paste & Upload inside Notlar
+      const addImageBtn = document.getElementById('addImageBtn');
+      const imageFileInput = document.getElementById('imageFileInput');
+      const noteImagesContainer = document.getElementById('noteImagesContainer');
+
+      function renderNoteImages() {
+        const note = getActiveNote();
+        const imgs = (note && note.images) || [];
+        noteImagesContainer.innerHTML = '';
+        if (imgs.length === 0) {
+          noteImagesContainer.classList.add('hidden');
+          return;
+        }
+        noteImagesContainer.classList.remove('hidden');
+        imgs.forEach((src, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'relative group';
+          wrap.innerHTML = `
+            <img src="${src}" alt="Slayt görseli" class="h-24 rounded-lg border border-stone-200 object-cover shadow-xs" />
+            <button type="button" data-img-idx="${idx}" class="del-img-btn absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow hover:bg-red-700">&times;</button>
+          `;
+          noteImagesContainer.appendChild(wrap);
+        });
+        noteImagesContainer.querySelectorAll('.del-img-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const noteObj = getActiveNote();
+            if (!noteObj || !noteObj.images) return;
+            noteObj.images.splice(Number(btn.dataset.imgIdx), 1);
+            saveStorage();
+            renderNoteImages();
+          });
+        });
+      }
+
+      function compressAndAttachImage(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = img.width > maxW ? maxW / img.width : 1;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            const note = getActiveNote();
+            if (!note.images) note.images = [];
+            note.images.push(dataUrl);
+            saveStorage();
+            renderNoteImages();
+            showToast('Görsel nota eklendi');
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      addImageBtn.addEventListener('click', () => imageFileInput.click());
+      imageFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) compressAndAttachImage(file);
+        imageFileInput.value = '';
+      });
+
+      notesInput.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type && items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) {
+              e.preventDefault();
+              compressAndAttachImage(file);
+              return;
+            }
+          }
+        }
+      });
+
+      // Init
+      loadStorage();
+      renderActiveNote();
+      setTarget('notes');
+      updateStudyUI();
+    })();
+  </script>
+
+<div id="accel-snackbar" style="left: 50%; transform: translate(-50%, 0px); top: 50px;"></div></body></html>
