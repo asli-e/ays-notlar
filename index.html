@@ -222,6 +222,7 @@ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){on=
 try{rec.start();on=true;b.classList.add('on');b.textContent='⏹ Durdur'}catch(_){toast('Dikte başlatılamadı')}}
 /* AI */
 function setHTML(el,t){el.focus();document.execCommand('selectAll');document.execCommand('insertHTML',false,t.replace(/\*\*/g,'').replace(/^\s*[-*]\s+/gm,'• ').split('\n').map(l=>'<div>'+(esc(l)||'<br>')+'</div>').join(''))}
+function setGrouped(out){const nt=N();nt.pages[0].n=out.replace(/\*\*/g,'').replace(/^\s*[-*]\s+/gm,'• ').split('\n').map(l=>'<div>'+(esc(l)||'<br>')+'</div>').join('');for(let i=1;i<nt.pages.length;i++)nt.pages[i].n='';D.pg=0;render();fit();while(nt.pages.length>1){const lp=nt.pages[nt.pages.length-1];if(!lp.c.trim()&&!lp.n.trim()&&!lp.s.trim())nt.pages.pop();else break}D.pg=0;render();save();toast(nt.pages.length>1?'Tüm sayfalar konularına göre gruplandı':'Notlar konularına göre gruplandı')}
 function offline(k,tx){const n=q('.n');
 if(k==='toparla'){
   const lines=tx.split('\n').map(l=>l.trim()).filter(Boolean);
@@ -247,7 +248,7 @@ if(k==='grupla'){
   const raw=tx.split(/\n+/).map(l=>l.trim()).filter(l=>l&&!/^[─\-]{3,}$/.test(l));
   const items=[];
   raw.forEach(l=>{const c=l.replace(/^[•\-*\s]+/,'').trim();if(c.length>160&&!c.includes(':'))c.split(/(?<=[.!?])\s+/).forEach(s=>{if(s.trim())items.push(s.trim())});else if(c)items.push(c)});
-  if(items.length<=1){setHTML(n,items.map(x=>'• '+x).join('\n'));return}
+  if(items.length<=1){setGrouped(items.map(x=>'• '+x).join('\n'));return}
   const stop=new Set(['veya','ile','gibi','için','olan','olarak','daha','ancak','fakat','ama','çünkü','yani','buna','göre','kadar','sonra','önce','üzerinde','arasında','tarafından','birçok','hiçbir','şekilde','durumda']);
   const stems=t=>new Set(t.toLocaleLowerCase('tr-TR').split(/[^a-zçğıöşü0-9]+/).filter(w=>w.length>=4&&!stop.has(w)).map(w=>w.slice(0,5)));
   const imp=[],qs=[],cls=[];
@@ -264,7 +265,7 @@ if(k==='grupla'){
   const grps=cls.map(c=>c.it.join('\n'));
   if(imp.length)grps.push(imp.join('\n'));
   if(qs.length)grps.push(qs.join('\n'));
-  setHTML(n,grps.join('\n────────────────────\n'));toast('Notlar konularına göre gruplandı. Geri almak için ⌘Z');return;
+  setGrouped(grps.join('\n────────────────────\n'));return;
 }
 if(k==='uret'){
   const stopCap=new Set(['Ancak','Ama','Fakat','Lakin','Çünkü','Ayrıca','Örneğin','Mesela','Sonuç','Böylece','Dolayısıyla','İşte','Burada','Şimdi','Buna','Yani','Oysa','Halbuki','Özellikle','Genellikle','Aslında','Diğer','Başka','Bütün','Hepsi','Sonra','Önce']);
@@ -301,7 +302,10 @@ if(k==='uret'){
 }
 const s=(tx.replace(/\[(\d{1,2}:\d{2}|\d+\. dk)\]/g,'').match(/[^.!?\n]{25,}[.!?]/g)||[]).slice(0,3).map(x=>x.trim()).join(' ');
 if(!s)return toast('Özet için noktalı cümleler yaz');setHTML(q('.s'),s);toast('Özet eklendi. Geri almak için ⌘Z')}
-async function runAi(k){const tx=q('.n').innerText.trim();if(!tx&&!q('.c').innerText.trim())return toast('Önce not yaz');
+async function runAi(k){['c','n','s'].forEach(x=>{if(q('.'+x))P()[x]=q('.'+x).innerHTML});
+const htmlToTxt=h=>{const t=document.createElement('div');t.innerHTML=h||'';return t.innerText.trim()};
+const tx=k==='grupla'?N().pages.map(p=>htmlToTxt(p.n)).filter(Boolean).join('\n'):q('.n').innerText.trim();
+if(!tx&&!q('.c').innerText.trim())return toast('Önce not yaz');
 const key=localStorage.getItem('aysKey');
 if(!key)return offline(k,tx);
 const pr={toparla:'Aşağıdaki dağınık ders notunu kısa ve düzgün Türkçe cümlelere çevir. Anlamı koru, bilgi uydurma, madde işaretlerini koru. Yalnızca metni yaz.\n\n'+tx,
@@ -312,7 +316,7 @@ const btn=document.querySelector('[data-ai='+k+']');btn.disabled=true;
 try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{text:pr}]}]})});
 if(!r.ok)throw new Error('fallback');
 const d=await r.json(),out=((d.candidates||[{}])[0].content||{parts:[]}).parts.map(p=>p.text||'').join('').trim();if(!out)throw new Error('fallback');
-if(k==='uret'){const c=q('.c'),o=c.innerText.trim();setHTML(c,(o?o+'\n':'')+out)}else setHTML(k==='ozet'?q('.s'):q('.n'),out);toast('Eklendi. Geri almak için ⌘Z')}
+if(k==='uret'){const c=q('.c'),o=c.innerText.trim();setHTML(c,(o?o+'\n':'')+out)}else if(k==='grupla'){return setGrouped(out)}else setHTML(k==='ozet'?q('.s'):q('.n'),out);toast('Eklendi. Geri almak için ⌘Z')}
 catch(_){offline(k,tx)}finally{btn.disabled=false}}
 /* ders sayacı */
 const ls={ms:0,run:false,t0:0,iv:null},lel=()=>ls.ms+(ls.run?Date.now()-ls.t0:0);
