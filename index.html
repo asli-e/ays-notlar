@@ -80,7 +80,7 @@ button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#fff;
 </nav>
 <div id="app">
 <aside id="side"><button id="nn" style="width:100%" title="Yeni Not (Alt+N)">+ Yeni Not</button><div id="list"><div class="gh">Genel</div><div class="ni on" data-id="mxfyty0hkc11"><span>Hoş geldin</span><button class="x" data-del="mxfyty0hkc11" title="Sil">×</button></div></div>
-<div style="margin-top:16px;display:flex;flex-direction:column;gap:6px"><button id="bk" title="Yedek Al (Alt+Y)">Yedek Al (.json)</button><button id="rs">Yedek Yükle</button></div></aside>
+<div style="margin-top:16px;display:flex;flex-direction:column;gap:6px"><button id="bk" title="Yedek Al (Alt+Y)">Yedek Al (.json)</button><button id="rs">Yedek Yükle</button><button id="em" title="Notları e-posta olarak kendine gönder">📧 Maille Yedekle</button></div></aside>
 <main><div id="tabs"><button class="tab on" data-p="0">Sayfa 1</button><button id="np" title="Yeni Sayfa (Alt+S)">+ Yeni Sayfa</button><span class="fl"><span class="bar"><i id="bi" style="width: 100%; background: rgb(192, 57, 43);"></i></span><span id="bt">A4 Doluluk: %100</span></span></div><div id="wrap"><div id="sheet" class="sheet"><div class="hd2"><input class="ti" value="Hoş geldin" placeholder="Başlık"><input class="ct" list="cats" value="Genel" placeholder="Ders / Kategori"><input class="dt" type="date" value="2026-12-09"><span class="pgn">Sayfa 1/1</span></div><div class="grid${hasR?' rows':''}"><div class="lab">İpuçları &amp; Sorular</div><div class="lab">Notlar</div><div class="c ed rc" data-k="c" data-r="0" contenteditable="true"><div><b>Markanın DNA'sı nedir ve temel özelliği nedir?</b></div><div><b>Hegarty’a göre temel görüş nedir?</b></div></div><div class="n ed rn" data-k="n" data-r="0" contenteditable="true"><div>• Markanın DNA'sı: Markanın konumlandırmasını ve kimliğini içeren bir çekirdek; markanın olaylara, çevresine, rakiplerine vereceği tepkileri belirleyecek öz diyebiliriz. DNA ana fikri temsil eder.</div><div>• Markalar pazarlamacılar tarafından tasarlanır.</div><div>• Bütün bunların rotası temel bir fikrin kaptanlığında gerçekleşir.</div><div>• Marka stratejilerini hikayeye benzetirsek, konumlama önermeye benzetilebilir. Önerme&nbsp;hikayenin anlamını belirliyorsa konumlama da markanın anlamını belirler.</div><div>• Her görsel bir hikayedir.</div><div>• Hikaye hayat değil hayatın özüdür. Hayatın kendisi değil metaforudur.</div><div>• Hegarty kitabında İncili dünyanın en önemli Marka kitabı olarak betimliyor bu kitap elle tutulamayan bir şey satıyor: İnanç.</div></div><div class="c ed rc" data-k="c" data-r="1" contenteditable="true"><div><b>Duygusal ve Tüketici ile ilgili ana fikir nedir?</b></div></div><div class="n ed rn" data-k="n" data-r="1" contenteditable="true"><div>• Tüketiciyle duygusal bağ kurmak önemli.</div><div>• Duygulara hitap etmek önemli.</div><div>• Tüketiciyle duygusal bağ kurmak önemli.</div><div>• Duygulara hitap etmek önemli.</div></div></div><div class="sum"><b>ÖZET</b><div class="s ed" data-k="s" contenteditable="true"><div>• Markanın DNA'sı: Markanın konumlandırmasını ve kimliğini içeren bir çekirdek; markanın olaylara, çevresine, rakiplerine vereceği tepkileri belirleyecek öz diyebiliriz. DNA ana fikri temsil eder. • Markalar pazarlamacılar tarafından tasarlanır.</div></div></div><div class="ft">1</div></div></div></main>
 </div>
 <div id="pr"></div>
@@ -124,20 +124,22 @@ const N=()=>D.notes.find(n=>n.id===D.cur)||(D.cur=D.notes[0].id,D.notes[0]);
 const P=()=>{const n=N();if(!n.pages[D.pg])D.pg=0;return n.pages[D.pg]};
 let st,ed=null,autoOn=D.auto!==false;
 function save(){clearTimeout(st);st=setTimeout(()=>{N().u=Date.now();try{localStorage.setItem(K,JSON.stringify(D))}catch(e){toast('Kayıt başarısız (depolama dolu olabilir)')}},300)}
-const hist=[];let lastSnap=0;
-function snap(){const n=N(),s=JSON.stringify(n.pages);if(hist.length&&hist[hist.length-1].id===n.id&&hist[hist.length-1].s===s)return;hist.push({id:n.id,pg:D.pg,s});if(hist.length>30)hist.shift()}
-function undo(){const n=N();while(hist.length){const h=hist.pop();if(h.id===n.id&&h.s!==JSON.stringify(n.pages)){n.pages=JSON.parse(h.s);D.pg=Math.min(h.pg,n.pages.length-1);render();save();toast('Geri alındı');return}}toast('Geri alınacak değişiklik yok')}
+const HK='aysnotlar_hist_v1';
+const hist=(()=>{try{const h=JSON.parse(localStorage.getItem(HK));return Array.isArray(h)?h:[]}catch(e){return[]}})();let lastSnap=0;
+const saveHist=()=>{try{localStorage.setItem(HK,JSON.stringify(hist))}catch(e){if(hist.length>3){hist.shift();try{localStorage.setItem(HK,JSON.stringify(hist))}catch(_){}}}};
+function snap(){const n=N(),s=JSON.stringify(n.pages);if(hist.length&&hist[hist.length-1].id===n.id&&hist[hist.length-1].s===s)return;hist.push({id:n.id,pg:D.pg,s});if(hist.length>15)hist.shift();saveHist()}
+function undo(){const n=N();while(hist.length){const h=hist.pop();if(h.id===n.id&&h.s!==JSON.stringify(n.pages)){n.pages=JSON.parse(h.s);D.pg=Math.min(h.pg,n.pages.length-1);saveHist();render();save();toast('Geri alındı');return}}saveHist();toast('Geri alınacak değişiklik yok')}
 function toast(t){const e=$('toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3500)}
 function sheet(i,e){const n=N();if(!n.date)n.date=today();const p=n.pages[i],ce=e?' contenteditable="true"':'',ro=e?'':' readonly';
 const hasR=p.rows&&p.rows.length;const body=hasR?p.rows.map((r,ri)=>`<div class="c ed rc" data-k="c" data-r="${ri}"${ce}>${r.c}</div><div class="n ed rn" data-k="n" data-r="${ri}"${ce}>${r.n}</div>`).join(''):`<div class="c ed" data-k="c"${ce}>${p.c}</div><div class="n ed" data-k="n"${ce}>${p.n}</div>`;return `<div class="hd2"><input class="ti" value="${ea(n.title)}" placeholder="Başlık"${ro}><input class="ct" list="cats" value="${ea(n.cat)}" placeholder="Ders / Kategori"${ro}><input class="dt" type="date" value="${n.date}"${ro}><span class="pgn">Sayfa ${i+1}/${n.pages.length}</span></div><div class="grid"><div class="lab">İpuçları &amp; Sorular</div><div class="lab">Notlar</div>${body}</div><div class="sum"><b>ÖZET</b><div class="s ed" data-k="s"${ce}>${p.s}</div></div><div class="ft">${i+1}</div>`}
 function render(){document.documentElement.classList.toggle('dark',D.theme==='dark');ed=null;const n=N();
 $('tabs').innerHTML=n.pages.map((_,i)=>`<button class="tab${i===D.pg?' on':''}" data-p="${i}">Sayfa ${i+1}</button>`).join('')+'<button id="np" title="Yeni Sayfa (Alt+S)">+ Yeni Sayfa</button><span class="fl"><span class="bar"><i id="bi"></i></span><span id="bt"></span></span>';
-$('sheet').innerHTML=sheet(D.pg,true);side();bar();if(P().rows&&P().rows.length>1&&q('.grid').scrollHeight>q('.grid').clientHeight+4&&!render._f){render._f=1;fitRows();render._f=0}}
+$('sheet').innerHTML=sheet(D.pg,true);side();bar();if(P().rows&&P().rows.length>1&&!render._f){const m=rowsH();if(m.h>m.max-4){render._f=1;fitRows();render._f=0}}}
 function side(){const g={};D.notes.forEach(n=>(g[n.cat||'Diğer']=g[n.cat||'Diğer']||[]).push(n));
 $('list').innerHTML=Object.keys(g).sort((a,b)=>a.localeCompare(b,'tr')).map(c=>`<div class="gh">${esc(c)}</div>`+g[c].map(n=>`<div class="ni${n.id===D.cur?' on':''}" data-id="${n.id}"><span>${esc(n.title||'Başlıksız')}</span><button class="x" data-del="${n.id}" title="Sil">×</button></div>`).join('')).join('');
 $('cats').innerHTML=Object.keys(g).map(c=>`<option value="${ea(c)}">`).join('')}
 function used(e){const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect().height}
-function bar(){if(!$('bi'))return;let pc=0;if(P().rows&&P().rows.length){const g=q('.grid');if(g)pc=Math.min(100,Math.round(g.scrollHeight/Math.max(1,g.clientHeight)*100))}else{const n=q('.n');if(!n)return;pc=Math.min(100,Math.round(used(n)/Math.max(1,n.clientHeight-16)*100))}$('bi').style.width=pc+'%';$('bi').style.background=pc>90?'#c0392b':'';$('bt').textContent='A4 Doluluk: %'+pc}
+function bar(){if(!$('bi'))return;let pc=0;if(P().rows&&P().rows.length){const m=rowsH();pc=Math.min(100,Math.round(m.h/m.max*100))}else{const n=q('.n');if(!n)return;pc=Math.min(100,Math.round(used(n)/Math.max(1,n.clientHeight-16)*100))}$('bi').style.width=pc+'%';$('bi').style.background=pc>90?'#c0392b':'';$('bt').textContent='A4 Doluluk: %'+pc}
 function focusEnd(e){e.focus();const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 function fit(){const n=q('.n');if(!n||n.clientHeight<50)return;let mv='',tw='',g=0;
 while(used(n)>n.clientHeight-16&&g++<400){const l=n.lastChild;if(!l)break;
@@ -219,6 +221,12 @@ $('bPdf').onclick=pdf;onafterprint=()=>document.body.classList.remove('pr');
 /* yedek */
 $('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'ays-notlar',notes:D.notes},null,1)],{type:'application/json'}));a.download='ays-notlar-yedek-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 $('rs').onclick=()=>$('fi').click();
+$('em').onclick=async()=>{const n=N();const txt=n.pages.map((pg,i)=>{
+const body=pg.rows?pg.rows.map(r=>extractBlocks(r.c).map(x=>x.txt).join(' ')+'\n'+extractBlocks(r.n).map(x=>x.txt).join('\n')).join('\n---\n'):extractBlocks(pg.n).map(x=>x.txt).join('\n');
+return'=== Sayfa '+(i+1)+' ===\n'+body}).join('\n\n');
+const sub='Ays. notlar Yedek: '+(n.title||'Not')+' ('+today()+')';
+if(txt.length>1600){try{await navigator.clipboard.writeText(sub+'\n\n'+txt);toast('Not uzun olduğu için panoya kopyalandı — açılan maile ⌘V ile yapıştır')}catch(_){}location.href='mailto:?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent('Notlar panoya kopyalandı. Buraya ⌘V (Yapıştır) yapıp kendine gönderebilirsin.')}
+else{location.href='mailto:?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(txt)}};
 $('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text()),a=Array.isArray(d)?d:d.notes;let c=0;
 a.forEach(x=>{if(!x||!Array.isArray(x.pages)||!x.id)return;const i=D.notes.findIndex(n=>n.id===x.id);if(i<0){D.notes.push(x);c++}else if((x.u||0)>(D.notes[i].u||0)){D.notes[i]=x;c++}});save();render();toast(c+' not yüklendi')}catch(_){toast('Geçersiz yedek dosyası')}};
 /* dikte */
@@ -247,9 +255,10 @@ if(tag==='BR'){flush();return}
 if(/^(DIV|P|LI|H[1-6]|BLOCKQUOTE|UL|OL)$/.test(tag)){flush();[...nd.childNodes].forEach(walk);flush();return}
 cur+=nd.outerHTML};
 [...tmp.childNodes].forEach(walk);flush();return out}
+function rowsH(){const g=q('.grid');if(!g)return{h:0,max:1};const ch=[...g.children];let h=ch[0]?ch[0].offsetHeight:0;for(let i=2;i<ch.length;i+=2)h+=Math.max(ch[i].offsetHeight,ch[i+1]?ch[i+1].offsetHeight:0);return{h,max:Math.max(1,g.clientHeight)}}
 function fitRows(){const nt=N();if(!P().rows||P().rows.length<=1)return false;let chg=false;
-while(nt.pages[D.pg].rows&&nt.pages[D.pg].rows.length>1&&q('.grid').scrollHeight>q('.grid').clientHeight+4){
-const ov=[];while(nt.pages[D.pg].rows.length>1&&q('.grid').scrollHeight>q('.grid').clientHeight+4){ov.unshift(nt.pages[D.pg].rows.pop());render()}
+while(nt.pages[D.pg].rows&&nt.pages[D.pg].rows.length>1){const{h,max}=rowsH();if(h<=max-4)break;
+const ov=[];while(nt.pages[D.pg].rows.length>1){const m=rowsH();if(m.h<=m.max-4)break;ov.unshift(nt.pages[D.pg].rows.pop());render()}
 if(!ov.length)break;chg=true;
 if(!nt.pages[D.pg+1])nt.pages.push({c:'',n:'',s:'',rows:[]});
 nt.pages[D.pg+1].rows=ov.concat(nt.pages[D.pg+1].rows||[]);D.pg++;render()}
@@ -381,15 +390,15 @@ const key=localStorage.getItem('aysKey');
 if(!key)return offline(k,tx);
 const pr={
 toparla:'Aşağıdaki dağınık ders notunu kısa ve düzgün Türkçe cümlelere çevir. Anlamı koru, bilgi uydurma, madde işaretlerini koru. Yalnızca metni yaz.\n\n'+tx,
-grupla:'Aşağıdaki ders notunu Cornell tekniğine göre konu bütünlüğü olan satırlara ayır ve SADECE geçerli bir JSON dizisi döndür: [{"q":"Sol sütun için sınavda kendini sınamalık kısa soru?","a":"Sağ sütun için o konuya ait tüm bilgilerin eksiksiz, düzenli açıklaması veya • maddeleri"}]. Bilgi eksiltme, uydurma yapma, başka metin yazma.\n\n'+tx,
+grupla:'Aşağıdaki ders notunu Cornell tekniğine göre konu bütünlüğü olan satırlara ayır ve SADECE geçerli bir JSON dizisi döndür: [{"q":"Sol sütun için sınavda kendini sınamalık kısa soru?","a":"Sağ sütun için o konuya ait tüm bilgilerin eksiksiz, düzenli açıklaması veya • maddeleri"}]. Metindeki HER CÜMLEYİ VE MADDEYİ KELİMESİ KELİMESİNE KORU; kesinlikle özetleme veya kısaltma yapma, başka metin yazma.\n\n'+tx,
 uret:'Aşağıdaki ders notundan ana fikirlere göre Cornell satırları oluştur ve SADECE geçerli bir JSON dizisi döndür: [{"q":"Sol sütun için kısa ve net çalışma sorusu?","a":"Sağ sütun için o sorunun nottaki karşılığı"}]. Bilgi uydurma, başka metin yazma.\n\n'+tx,
 ozet:'Aşağıdaki notun ana fikrini 2-3 temiz Türkçe cümlede özetle. Saat damgalarını ([SS:DD]) ve alt başlıkları dahil etme. Yalnızca özeti yaz.\n\n'+tx
 }[k];
 const btn=document.querySelector('[data-ai='+k+']');btn.disabled=true;
 try{
   let out='';
-  for(const mdl of['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash']){
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:pr}]}]})});
+  for(const mdl of['gemini-2.5-flash','gemini-2.0-flash']){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+mdl+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:pr}]}],generationConfig:{temperature:0.2,thinkingConfig:{thinkingBudget:0}}})});
     if(r.ok){const d=await r.json();out=((d.candidates||[{}])[0].content||{parts:[]}).parts.map(p=>p.text||'').join('').trim();if(out)break}
   }
   if(!out)throw new Error('fallback');
