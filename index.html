@@ -46,8 +46,8 @@ button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#fff;
 .s{outline:0;height:calc(100% - 18px);overflow:hidden}
 .ft{position:absolute;bottom:4mm;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}
 .tbl .grid,#pr .grid,.tbl .sum,#pr .sum{border:.3mm solid var(--ink)}
-.grid.rows{grid-template-rows:max-content;grid-auto-rows:max-content;align-content:start;overflow:hidden}
-.rc,.rn{border-bottom:1px solid var(--line);height:auto;font-size:13px;line-height:1.42;padding:6px 9px}
+.grid.rows{grid-template-rows:none;grid-auto-rows:max-content;align-content:start;overflow:hidden}
+.rc,.rn{border-bottom:1px solid var(--line);height:auto}
 .tbl .c,#pr .c,.tbl .lab:first-child,#pr .lab:first-child{border-right:.3mm solid var(--ink)}
 .tbl .rc,.tbl .rn,#pr .rc,#pr .rn{border-bottom:.3mm solid var(--ink)}
 #ak{position:fixed;right:14px;top:54px;z-index:46;width:320px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;font:12px/1.5 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.22);display:none;flex-direction:column;gap:8px}#ak.show{display:flex}#ak input{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bar);font:inherit;color:inherit}
@@ -255,7 +255,7 @@ if(tag==='BR'){flush();return}
 if(/^(DIV|P|LI|H[1-6]|BLOCKQUOTE|UL|OL)$/.test(tag)){flush();[...nd.childNodes].forEach(walk);flush();return}
 cur+=nd.outerHTML};
 [...tmp.childNodes].forEach(walk);flush();return out}
-function rowsH(){const g=q('.grid');if(!g)return{h:0,max:1};const ch=[...g.children];let h=ch[0]?ch[0].offsetHeight:0;for(let i=2;i<ch.length;i+=2)h+=Math.max(ch[i].offsetHeight,ch[i+1]?ch[i+1].offsetHeight:0);return{h,max:Math.max(1,g.clientHeight)}}
+function rowsH(){const g=q('.grid');if(!g)return{h:0,max:1};const ch=[...g.children];let h=ch[0]?ch[0].offsetHeight:0;for(let i=2;i<ch.length;i+=2)h+=Math.max(used(ch[i]),ch[i+1]?used(ch[i+1]):0)+14;return{h,max:Math.max(1,g.clientHeight)}}
 function fitRows(){const nt=N();if(!P().rows||P().rows.length<=1)return false;let chg=false;
 while(nt.pages[D.pg].rows&&nt.pages[D.pg].rows.length>1){const{h,max}=rowsH();if(max<200||h<=max-4)break;
 const ov=[];while(nt.pages[D.pg].rows.length>1){const m=rowsH();if(m.max<200||m.h<=m.max-4)break;ov.unshift(nt.pages[D.pg].rows.pop());render()}
