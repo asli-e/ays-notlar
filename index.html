@@ -222,7 +222,15 @@ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){on=
 try{rec.start();on=true;b.classList.add('on');b.textContent='⏹ Durdur'}catch(_){toast('Dikte başlatılamadı')}}
 /* AI */
 function setHTML(el,t){el.focus();document.execCommand('selectAll');document.execCommand('insertHTML',false,t.replace(/\*\*/g,'').replace(/^\s*[-*]\s+/gm,'• ').split('\n').map(l=>'<div>'+(esc(l)||'<br>')+'</div>').join(''))}
-function setGrouped(out){const nt=N();nt.pages[0].n=out.replace(/\*\*/g,'').replace(/^\s*[-*]\s+/gm,'• ').split('\n').map(l=>'<div>'+(esc(l)||'<br>')+'</div>').join('');for(let i=1;i<nt.pages.length;i++)nt.pages[i].n='';D.pg=0;render();fit();while(nt.pages.length>1){const lp=nt.pages[nt.pages.length-1];if(!lp.c.trim()&&!lp.n.trim()&&!lp.s.trim())nt.pages.pop();else break}D.pg=0;render();save();toast(nt.pages.length>1?'Tüm sayfalar konularına göre gruplandı':'Notlar konularına göre gruplandı')}
+function extractBlocks(html){const tmp=document.createElement('div');tmp.innerHTML=html||'';const out=[];let cur='';
+const flush=()=>{const d=document.createElement('div');d.innerHTML=cur;const txt=d.textContent.trim(),hasImg=!!d.querySelector('img');if((txt||hasImg)&&!/^[─\-]{3,}$/.test(txt))out.push({txt,html:'<div>'+cur.trim()+'</div>',hasImg});cur=''};
+const walk=nd=>{if(nd.nodeType===3){const pts=nd.data.split(/─{5,}/);pts.forEach((pt,i)=>{if(i>0)flush();pt.split(/(?<=\S)(?=[•★❓])/).forEach((sub,j)=>{if(j>0)flush();cur+=esc(sub)})});return}
+if(nd.nodeType!==1)return;const tag=nd.tagName;
+if(tag==='BR'){flush();return}
+if(/^(DIV|P|LI|H[1-6]|BLOCKQUOTE|UL|OL)$/.test(tag)){flush();[...nd.childNodes].forEach(walk);flush();return}
+cur+=nd.outerHTML};
+[...tmp.childNodes].forEach(walk);flush();return out}
+function setGrouped(html,isHtml){const nt=N();nt.pages[0].n=isHtml?html:html.replace(/\*\*/g,'').replace(/^\s*[-*]\s+/gm,'• ').split('\n').map(l=>'<div>'+(esc(l)||'<br>')+'</div>').join('');for(let i=1;i<nt.pages.length;i++)nt.pages[i].n='';D.pg=0;render();fit();while(nt.pages.length>1){const lp=nt.pages[nt.pages.length-1];if(!lp.c.trim()&&!lp.n.trim()&&!lp.s.trim())nt.pages.pop();else break}D.pg=0;render();save();toast(nt.pages.length>1?'Tüm sayfalar biçimi korunarak gruplandı':'Notlar biçimi korunarak gruplandı')}
 function offline(k,tx){const n=q('.n');
 if(k==='toparla'){
   const lines=tx.split('\n').map(l=>l.trim()).filter(Boolean);
@@ -245,27 +253,27 @@ if(k==='toparla'){
   setHTML(n,out.join('\n'));toast('Cümleler toparlandı. Geri almak için ⌘Z');return;
 }
 if(k==='grupla'){
-  const raw=tx.split(/\n+/).map(l=>l.trim()).filter(l=>l&&!/^[─\-]{3,}$/.test(l));
   const items=[];
-  raw.forEach(l=>{const c=l.replace(/^[•\-*\s]+/,'').trim();if(c.length>160&&!c.includes(':'))c.split(/(?<=[.!?])\s+/).forEach(s=>{if(s.trim())items.push(s.trim())});else if(c)items.push(c)});
-  if(items.length<=1){setGrouped(items.map(x=>'• '+x).join('\n'));return}
+  N().pages.forEach(pg=>extractBlocks(pg.n).forEach(x=>items.push(x)));
+  if(items.length<=1){setGrouped(items.map(x=>x.html).join(''),true);return}
   const stop=new Set(['veya','ile','gibi','için','olan','olarak','daha','ancak','fakat','ama','çünkü','yani','buna','göre','kadar','sonra','önce','üzerinde','arasında','tarafından','birçok','hiçbir','şekilde','durumda']);
   const stems=t=>new Set(t.toLocaleLowerCase('tr-TR').split(/[^a-zçğıöşü0-9]+/).filter(w=>w.length>=4&&!stop.has(w)).map(w=>w.slice(0,5)));
   const imp=[],qs=[],cls=[];
   items.forEach(it=>{
-    if(/^★|önemli|kritik|sınavda/i.test(it))imp.push('• '+it.replace(/^★\s*/,''));
-    else if(/^❓|\?$/.test(it))qs.push('• '+it.replace(/^❓\s*/,''));
+    if(it.hasImg&&!it.txt){if(cls.length)cls[cls.length-1].it.push(it.html);else cls.push({it:[it.html],st:new Set()});return}
+    if(/^★|önemli|kritik|sınavda/i.test(it.txt))imp.push(it.html);
+    else if(/^❓|\?$/.test(it.txt))qs.push(it.html);
     else{
-      const st=stems(it);let best=null,bo=0;
-      cls.forEach(cl=>{if(cl.it.length>=4)return;let o=0;st.forEach(x=>{if(cl.st.has(x))o++});if(o>bo){bo=o;best=cl}});
-      if(best&&bo>=1){best.it.push('• '+it);st.forEach(x=>best.st.add(x))}
-      else cls.push({it:['• '+it],st});
+      const st=stems(it.txt);let best=null,bo=0;
+      cls.forEach(cl=>{if(cl.it.length>=5)return;let o=0;st.forEach(x=>{if(cl.st.has(x))o++});if(o>bo){bo=o;best=cl}});
+      if(best&&bo>=1){best.it.push(it.html);st.forEach(x=>best.st.add(x))}
+      else cls.push({it:[it.html],st});
     }
   });
-  const grps=cls.map(c=>c.it.join('\n'));
-  if(imp.length)grps.push(imp.join('\n'));
-  if(qs.length)grps.push(qs.join('\n'));
-  setGrouped(grps.join('\n────────────────────\n'));return;
+  const grps=cls.map(c=>c.it.join(''));
+  if(imp.length)grps.push(imp.join(''));
+  if(qs.length)grps.push(qs.join(''));
+  setGrouped(grps.join('<div>────────────────────</div>'),true);return;
 }
 if(k==='uret'){
   const stopCap=new Set(['Ancak','Ama','Fakat','Lakin','Çünkü','Ayrıca','Örneğin','Mesela','Sonuç','Böylece','Dolayısıyla','İşte','Burada','Şimdi','Buna','Yani','Oysa','Halbuki','Özellikle','Genellikle','Aslında','Diğer','Başka','Bütün','Hepsi','Sonra','Önce']);
@@ -303,7 +311,7 @@ if(k==='uret'){
 const s=(tx.replace(/\[(\d{1,2}:\d{2}|\d+\. dk)\]/g,'').match(/[^.!?\n]{25,}[.!?]/g)||[]).slice(0,3).map(x=>x.trim()).join(' ');
 if(!s)return toast('Özet için noktalı cümleler yaz');setHTML(q('.s'),s);toast('Özet eklendi. Geri almak için ⌘Z')}
 async function runAi(k){['c','n','s'].forEach(x=>{if(q('.'+x))P()[x]=q('.'+x).innerHTML});
-const htmlToTxt=h=>{const t=document.createElement('div');t.innerHTML=h||'';return t.innerText.trim()};
+const htmlToTxt=h=>extractBlocks(h).map(x=>x.txt).join('\n');
 const tx=k==='grupla'?N().pages.map(p=>htmlToTxt(p.n)).filter(Boolean).join('\n'):q('.n').innerText.trim();
 if(!tx&&!q('.c').innerText.trim())return toast('Önce not yaz');
 const key=localStorage.getItem('aysKey');
