@@ -46,7 +46,7 @@ button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#fff;
 .s{outline:0;height:calc(100% - 18px);overflow:hidden}
 .ft{position:absolute;bottom:4mm;left:0;right:0;text-align:center;font-size:11px;color:var(--mut)}
 .tbl .grid,#pr .grid,.tbl .sum,#pr .sum{border:.3mm solid var(--ink)}
-.grid.rows{grid-template-rows:auto;grid-auto-rows:max-content;align-content:start}
+.grid.rows{grid-template-rows:max-content;grid-auto-rows:max-content;align-content:start;overflow:hidden}
 .rc,.rn{border-bottom:1px solid var(--line);height:auto}
 .tbl .c,#pr .c,.tbl .lab:first-child,#pr .lab:first-child{border-right:.3mm solid var(--ink)}
 .tbl .rc,.tbl .rn,#pr .rc,#pr .rn{border-bottom:.3mm solid var(--ink)}
@@ -132,7 +132,7 @@ function sheet(i,e){const n=N();if(!n.date)n.date=today();const p=n.pages[i],ce=
 const hasR=p.rows&&p.rows.length;const body=hasR?p.rows.map((r,ri)=>`<div class="c ed rc" data-k="c" data-r="${ri}"${ce}>${r.c}</div><div class="n ed rn" data-k="n" data-r="${ri}"${ce}>${r.n}</div>`).join(''):`<div class="c ed" data-k="c"${ce}>${p.c}</div><div class="n ed" data-k="n"${ce}>${p.n}</div>`;return `<div class="hd2"><input class="ti" value="${ea(n.title)}" placeholder="Başlık"${ro}><input class="ct" list="cats" value="${ea(n.cat)}" placeholder="Ders / Kategori"${ro}><input class="dt" type="date" value="${n.date}"${ro}><span class="pgn">Sayfa ${i+1}/${n.pages.length}</span></div><div class="grid"><div class="lab">İpuçları &amp; Sorular</div><div class="lab">Notlar</div>${body}</div><div class="sum"><b>ÖZET</b><div class="s ed" data-k="s"${ce}>${p.s}</div></div><div class="ft">${i+1}</div>`}
 function render(){document.documentElement.classList.toggle('dark',D.theme==='dark');ed=null;const n=N();
 $('tabs').innerHTML=n.pages.map((_,i)=>`<button class="tab${i===D.pg?' on':''}" data-p="${i}">Sayfa ${i+1}</button>`).join('')+'<button id="np" title="Yeni Sayfa (Alt+S)">+ Yeni Sayfa</button><span class="fl"><span class="bar"><i id="bi"></i></span><span id="bt"></span></span>';
-$('sheet').innerHTML=sheet(D.pg,true);side();bar()}
+$('sheet').innerHTML=sheet(D.pg,true);side();bar();if(P().rows&&P().rows.length>1&&q('.grid').scrollHeight>q('.grid').clientHeight+4&&!render._f){render._f=1;fitRows();render._f=0}}
 function side(){const g={};D.notes.forEach(n=>(g[n.cat||'Diğer']=g[n.cat||'Diğer']||[]).push(n));
 $('list').innerHTML=Object.keys(g).sort((a,b)=>a.localeCompare(b,'tr')).map(c=>`<div class="gh">${esc(c)}</div>`+g[c].map(n=>`<div class="ni${n.id===D.cur?' on':''}" data-id="${n.id}"><span>${esc(n.title||'Başlıksız')}</span><button class="x" data-del="${n.id}" title="Sil">×</button></div>`).join('')).join('');
 $('cats').innerHTML=Object.keys(g).map(c=>`<option value="${ea(c)}">`).join('')}
@@ -247,11 +247,14 @@ if(tag==='BR'){flush();return}
 if(/^(DIV|P|LI|H[1-6]|BLOCKQUOTE|UL|OL)$/.test(tag)){flush();[...nd.childNodes].forEach(walk);flush();return}
 cur+=nd.outerHTML};
 [...tmp.childNodes].forEach(walk);flush();return out}
-function setPairs(pairs){const nt=N();nt.pages=[{c:'',n:'',s:nt.pages[0].s||'',rows:pairs.map(p=>({c:p.c,n:p.n}))}];D.pg=0;render();
-while(nt.pages[D.pg].rows.length>1&&q('.grid').scrollHeight>q('.grid').clientHeight+4){const ov=[];
-while(nt.pages[D.pg].rows.length>1&&q('.grid').scrollHeight>q('.grid').clientHeight+4){ov.unshift(nt.pages[D.pg].rows.pop());render()}
-if(!ov.length)break;nt.pages.push({c:'',n:'',s:'',rows:ov});D.pg++;render()}
-D.pg=0;render();save();toast('Satır satır Cornell yapısına dönüştürüldü')}
+function fitRows(){const nt=N();if(!P().rows||P().rows.length<=1)return false;let chg=false;
+while(nt.pages[D.pg].rows&&nt.pages[D.pg].rows.length>1&&q('.grid').scrollHeight>q('.grid').clientHeight+4){
+const ov=[];while(nt.pages[D.pg].rows.length>1&&q('.grid').scrollHeight>q('.grid').clientHeight+4){ov.unshift(nt.pages[D.pg].rows.pop());render()}
+if(!ov.length)break;chg=true;
+if(!nt.pages[D.pg+1])nt.pages.push({c:'',n:'',s:'',rows:[]});
+nt.pages[D.pg+1].rows=ov.concat(nt.pages[D.pg+1].rows||[]);D.pg++;render()}
+if(chg){D.pg=0;render();save()}return chg}
+function setPairs(pairs,msg){const nt=N();nt.pages=[{c:'',n:'',s:nt.pages[0].s||'',rows:pairs.map(p=>({c:p.c,n:p.n}))}];D.pg=0;render();fitRows();toast(msg||'Satır satır Cornell yapısına dönüştürüldü')}
 function setGrouped(html,isHtml){const nt=N();nt.pages[0].n=isHtml?html:html.replace(/\*\*/g,'').replace(/^\s*[-*]\s+/gm,'• ').split('\n').map(l=>'<div>'+(esc(l)||'<br>')+'</div>').join('');for(let i=1;i<nt.pages.length;i++)nt.pages[i].n='';D.pg=0;render();fit();while(nt.pages.length>1){const lp=nt.pages[nt.pages.length-1];if(!lp.c.trim()&&!lp.n.trim()&&!lp.s.trim())nt.pages.pop();else break}D.pg=0;render();save();toast(nt.pages.length>1?'Tüm sayfalar biçimi korunarak gruplandı':'Notlar biçimi korunarak gruplandı')}
 function offline(k,tx){const n=q('.n');
 if(k==='toparla'){
@@ -344,7 +347,7 @@ if(k==='grupla'){
   });
   if(imp.length)pairs.push({c:'<div><b>Yıldızlı Notlar</b></div>',n:imp.map(x=>x.html).join('')});
   if(qs.length)pairs.push({c:'<div><b>Sorular</b></div>',n:qs.map(x=>x.html).join('')});
-  setPairs(pairs);return;
+  setPairs(pairs,'✨ Gemini AI ile satır satır gruplandı');return;
 }
 if(k==='uret'){
   const p=P();
