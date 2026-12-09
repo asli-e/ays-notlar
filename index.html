@@ -131,7 +131,7 @@ function snap(){const n=N(),s=JSON.stringify(n.pages);if(hist.length&&hist[hist.
 function undo(){const n=N();while(hist.length){const h=hist.pop();if(h.id===n.id&&h.s!==JSON.stringify(n.pages)){n.pages=JSON.parse(h.s);D.pg=Math.min(h.pg,n.pages.length-1);saveHist();render();save();toast('Geri alındı');return}}saveHist();toast('Geri alınacak değişiklik yok')}
 function toast(t){const e=$('toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3500)}
 function sheet(i,e){const n=N();if(!n.date)n.date=today();const p=n.pages[i],ce=e?' contenteditable="true"':'',ro=e?'':' readonly';
-const hasR=p.rows&&p.rows.length;const body=hasR?p.rows.map((r,ri)=>`<div class="c ed rc" data-k="c" data-r="${ri}"${ce}>${r.c}</div><div class="n ed rn" data-k="n" data-r="${ri}"${ce}>${r.n}</div>`).join(''):`<div class="c ed" data-k="c"${ce}>${p.c}</div><div class="n ed" data-k="n"${ce}>${p.n}</div>`;return `<div class="hd2"><input class="ti" value="${ea(n.title)}" placeholder="Başlık"${ro}><input class="ct" list="cats" value="${ea(n.cat)}" placeholder="Ders / Kategori"${ro}><input class="dt" type="date" value="${n.date}"${ro}><span class="pgn">Sayfa ${i+1}/${n.pages.length}</span></div><div class="grid"><div class="lab">İpuçları &amp; Sorular</div><div class="lab">Notlar</div>${body}</div><div class="sum"><b>ÖZET</b><div class="s ed" data-k="s"${ce}>${p.s}</div></div><div class="ft">${i+1}</div>`}
+const hasR=p.rows&&p.rows.length;const body=hasR?p.rows.map((r,ri)=>`<div class="c ed rc" data-k="c" data-r="${ri}"${ce}>${r.c}</div><div class="n ed rn" data-k="n" data-r="${ri}"${ce}>${r.n}</div>`).join(''):`<div class="c ed" data-k="c"${ce}>${p.c}</div><div class="n ed" data-k="n"${ce}>${p.n}</div>`;return `<div class="hd2"><input class="ti" value="${ea(n.title)}" placeholder="Başlık"${ro}><input class="ct" list="cats" value="${ea(n.cat)}" placeholder="Ders / Kategori"${ro}><input class="dt" type="date" value="${n.date}"${ro}><span class="pgn">Sayfa ${i+1}/${n.pages.length}</span></div><div class="grid${hasR?' rows':''}"><div class="lab">İpuçları &amp; Sorular</div><div class="lab">Notlar</div>${body}</div><div class="sum"><b>ÖZET</b><div class="s ed" data-k="s"${ce}>${p.s}</div></div><div class="ft">${i+1}</div>`}
 function render(){document.documentElement.classList.toggle('dark',D.theme==='dark');ed=null;const n=N();
 $('tabs').innerHTML=n.pages.map((_,i)=>`<button class="tab${i===D.pg?' on':''}" data-p="${i}">Sayfa ${i+1}</button>`).join('')+'<button id="np" title="Yeni Sayfa (Alt+S)">+ Yeni Sayfa</button><span class="fl"><span class="bar"><i id="bi"></i></span><span id="bt"></span></span>';
 $('sheet').innerHTML=sheet(D.pg,true);side();bar();if(P().rows&&P().rows.length>1&&!render._f){const m=rowsH();if(m.h>m.max-4){render._f=1;fitRows();render._f=0}}}
@@ -265,7 +265,7 @@ nt.pages[D.pg+1].rows=ov.concat(nt.pages[D.pg+1].rows||[]);D.pg++;render()}
 if(chg){D.pg=0;render();save()}return chg}
 function setPairs(pairs,msg){const nt=N();nt.pages=[{c:'',n:'',s:nt.pages[0].s||'',rows:pairs.map(p=>({c:p.c,n:p.n}))}];D.pg=0;render();fitRows();toast(msg||'Satır satır Cornell yapısına dönüştürüldü')}
 function setGrouped(html,isHtml){const nt=N();nt.pages[0].n=isHtml?html:html.replace(/\*\*/g,'').replace(/^\s*[-*]\s+/gm,'• ').split('\n').map(l=>'<div>'+(esc(l)||'<br>')+'</div>').join('');for(let i=1;i<nt.pages.length;i++)nt.pages[i].n='';D.pg=0;render();fit();while(nt.pages.length>1){const lp=nt.pages[nt.pages.length-1];if(!lp.c.trim()&&!lp.n.trim()&&!lp.s.trim())nt.pages.pop();else break}D.pg=0;render();save();toast(nt.pages.length>1?'Tüm sayfalar biçimi korunarak gruplandı':'Notlar biçimi korunarak gruplandı')}
-function offline(k,tx){const n=q('.n');
+function offline(k,tx){const n=q('.n'),htmlToTxt=h=>extractBlocks(h).map(x=>x.txt).join('\n');
 if(k==='toparla'){
   const lines=tx.split('\n').map(l=>l.trim()).filter(Boolean);
   const out=lines.map(l=>{
@@ -380,14 +380,15 @@ if(k==='uret'){
 const sents=(tx.replace(/\[(\d{1,2}:\d{2}|\d+\. dk)\]/g,'').replace(/^[•★❓\-\s]+/gm,'').match(/[^.!?\n]{22,}[.!?]/g)||[]).map(x=>x.trim());
 const wf={};sents.forEach(sn=>sn.toLocaleLowerCase('tr-TR').split(/[^a-zçğıöşü]+/).forEach(w=>{if(w.length>=4&&!stopT.has(w)){const st=w.slice(0,5);wf[st]=(wf[st]||0)+1}}));
 const sc=sn=>{let v=0;const seen=new Set();sn.toLocaleLowerCase('tr-TR').split(/[^a-zçğıöşü]+/).forEach(w=>{const st=w.slice(0,5);if(w.length>=4&&!stopT.has(w)&&!seen.has(st)){seen.add(st);v+=(wf[st]||0)}});return v/Math.max(4,sn.split(/\s+/).length)};
-let s='';if(sents.length<=3)s=sents.join(' ');else{const b=Math.ceil(sents.length/3),picks=[];for(let i=0;i<3;i++){const sl=sents.slice(i*b,(i+1)*b);if(sl.length){sl.sort((a,b)=>sc(b)-sc(a));picks.push(sl[0])}}s=picks.join(' ')}
+let s='';if(P().rows&&P().rows.length){const picks=P().rows.map(r=>{const rs=(htmlToTxt(r.n).replace(/^[•★❓\-\s]+/gm,'').match(/[^.!?\n]{18,}[.!?]/g)||[]).map(x=>x.trim());if(!rs.length)return'';rs.sort((a,b)=>sc(b)-sc(a));return rs[0]}).filter(Boolean);s=picks.slice(0,3).join(' ')}
+if(!s){if(sents.length<=3)s=sents.join(' ');else{const b=Math.ceil(sents.length/3),picks=[];for(let i=0;i<3;i++){const sl=sents.slice(i*b,(i+1)*b);if(sl.length){sl.sort((a,b)=>sc(b)-sc(a));picks.push(sl[0])}}s=picks.join(' ')}}
 if(!s)return toast('Özet için noktalı cümleler yaz');setHTML(q('.s'),s);toast('Özet eklendi. Geri almak için ⌘Z')}
 async function runAi(k){snap();
 if(P().rows){document.querySelectorAll('#sheet [data-r]').forEach(el=>{P().rows[+el.dataset.r][el.dataset.k]=el.innerHTML})}
 else{['c','n','s'].forEach(x=>{if(q('.'+x))P()[x]=q('.'+x).innerHTML})}
 const htmlToTxt=h=>extractBlocks(h).map(x=>x.txt).join('\n');
 const pageTxt=pg=>pg.rows?pg.rows.map(r=>htmlToTxt(r.n)).filter(Boolean).join('\n'):htmlToTxt(pg.n);
-const tx=k==='grupla'||k==='ozet'?N().pages.map(pageTxt).filter(Boolean).join('\n'):pageTxt(P());
+const tx=k==='grupla'?N().pages.map(pageTxt).filter(Boolean).join('\n'):pageTxt(P());
 if(!tx)return toast('Önce not yaz');
 const key=localStorage.getItem('aysKey');
 if(!key)return offline(k,tx);
