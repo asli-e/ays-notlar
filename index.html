@@ -53,6 +53,7 @@ button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#fff;
 #tout{min-height:34px;padding:6px;border-radius:6px;background:var(--cue);white-space:pre-wrap}.trr{display:flex;gap:6px;align-items:center}
 #pomo,#lsn{position:fixed;right:14px;bottom:14px;z-index:40;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:13px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.2);display:none;gap:8px;align-items:center}
 #pomo.show,#lsn.show{display:flex}#lsn{bottom:66px}#pt,#lt{font-size:22px;font-variant-numeric:tabular-nums}
+#kb{position:fixed;right:14px;top:54px;z-index:45;width:320px;max-height:78vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;font:12px/1.5 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.22);display:none}#kb.show{display:block}#kb h4{margin:8px 0 4px;font-size:11px;text-transform:uppercase;color:var(--mut)}#kb div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}#kb kbd{background:var(--cue);border:1px solid var(--line);border-radius:4px;padding:0 5px;font:11px monospace}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:#2b2622;color:#fff;padding:8px 14px;border-radius:8px;font:13px system-ui,sans-serif;opacity:0;pointer-events:none;transition:.2s;max-width:90vw}
 #toast.show{opacity:1}
 #pr{display:none;--paper:#fff;--ink:#222;--line:#999;--cue:#f4f4f4;--mut:#555}
@@ -63,20 +64,20 @@ button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#fff;
 </head>
 <body>
 <header id="hd">
-<button id="bSb" title="Notlar">☰</button><span class="brand">Ays. notlar</span>
-<button id="bStudy">Çalışma Modu</button><button id="bTbl">Tablo Görünümü</button><button id="bPdf">PDF İndir</button><button id="bLsn">⏱ Ders Sayacı</button><button id="bPomo">⏲ Pomodoro</button><button id="bDark" title="Koyu mod">🌙</button>
+<button id="bSb" title="Notlar (Alt+B)">☰</button><span class="brand">Ays. notlar</span>
+<button id="bStudy" title="Çalışma Modu (Alt+E)">Çalışma Modu</button><button id="bTbl" title="Tablo Görünümü (Alt+L)">Tablo Görünümü</button><button id="bPdf" title="PDF İndir (Cmd/Ctrl+P)">PDF İndir</button><button id="bLsn" title="Ders Sayacı (Alt+5)">⏱ Ders Sayacı</button><button id="bPomo" title="Pomodoro (Alt+6)">⏲ Pomodoro</button><button id="bDark" title="Koyu mod (Alt+0)">🌙</button><button id="bKb" title="Klavye Kısayolları (Alt+/)">⌨</button>
 </header>
 <nav id="fb">
-<button data-a="bold"><b>K</b></button><button data-a="italic"><i>İ</i></button><button data-a="underline"><u>A</u></button><button data-a="hl">Vurgula</button>
-<button data-t="• ">• Madde</button><button data-t="★ ">★ Önemli</button><button data-t="❓ ">❓ Soru</button><button data-a="time">⏱ Saat</button><button data-a="img">🖼 Görsel</button><button data-a="ruled">Çizgili Kağıt</button>
-<button data-a="auto" class="on">Oto Yazım</button><button data-a="fix">Yazımı Düzelt</button><span class="sep"></span>
-<button data-a="mic">🎙 Dikte</button><label><input type="checkbox" id="punct"> Oto noktalama</label><span class="sep"></span>
-<button data-ai="toparla">Cümleleri Toparla</button><button data-ai="grupla">AI Grupla</button><button data-ai="uret">AI Üret</button><button data-ai="ozet">AI Özetle</button><span class="sep"></span><button data-a="tr">🌐 Çeviri</button>
+<button data-a="bold" title="Kalın (Cmd/Ctrl+B)"><b>K</b></button><button data-a="italic" title="İtalik (Cmd/Ctrl+I)"><i>İ</i></button><button data-a="underline" title="Altı Çizili (Cmd/Ctrl+U)"><u>A</u></button><button data-a="hl" title="Vurgula (Alt+V)">Vurgula</button>
+<button data-t="• " title="Madde (Alt+M)">• Madde</button><button data-t="★ " title="Önemli (Alt+O)">★ Önemli</button><button data-t="❓ " title="Soru (Alt+Q)">❓ Soru</button><button data-a="sep" title="Manuel grup ayırıcı çizgi ekle (Cmd/Ctrl+Shift+- veya --- + Enter)">── Çizgi</button><button data-a="time" title="Saat (Alt+T)">⏱ Saat</button><button data-a="img" title="Görsel (Alt+G)">🖼 Görsel</button><button data-a="ruled" title="Çizgili Kağıt (Alt+K)">Çizgili Kağıt</button>
+<button data-a="auto" class="on" title="Oto Yazım (Alt+W)">Oto Yazım</button><button data-a="fix" title="Yazımı Düzelt (Alt+D)">Yazımı Düzelt</button><span class="sep"></span>
+<button data-a="mic" title="Dikte (Alt+R)">🎙 Dikte</button><label><input type="checkbox" id="punct"> Oto noktalama</label><span class="sep"></span>
+<button data-ai="toparla" title="Cümleleri Toparla (Alt+1)">Cümleleri Toparla</button><button data-ai="grupla" title="AI Grupla (Alt+2)">AI Grupla</button><button data-ai="uret" title="AI Üret (Alt+3)">AI Üret</button><button data-ai="ozet" title="AI Özetle (Alt+4)">AI Özetle</button><span class="sep"></span><button data-a="tr" title="Çeviri (Alt+C)">🌐 Çeviri</button>
 </nav>
 <div id="app">
-<aside id="side"><button id="nn" style="width:100%">+ Yeni Not</button><div id="list"><div class="gh">Genel</div><div class="ni on" data-id="mxeplbtl94vr"><span>Hoş geldin</span><button class="x" data-del="mxeplbtl94vr" title="Sil">×</button></div></div>
-<div style="margin-top:16px;display:flex;flex-direction:column;gap:6px"><button id="bk">Yedek Al (.json)</button><button id="rs">Yedek Yükle</button></div></aside>
-<main><div id="tabs"><button class="tab on" data-p="0">Sayfa 1</button><button id="np">+ Yeni Sayfa</button><span class="fl"><span class="bar"><i id="bi" style="width: 9%;"></i></span><span id="bt">A4 Doluluk: %9</span></span></div><div id="wrap"><div id="sheet" class="sheet"><div class="hd2"><input class="ti" value="Hoş geldin" placeholder="Başlık"><input class="ct" list="cats" value="Genel" placeholder="Ders / Kategori"><input class="dt" type="date" value="2026-12-08"><span class="pgn">Sayfa 1/1</span></div><div class="grid"><div class="lab">İpuçları &amp; Sorular</div><div class="lab">Notlar</div><div class="c ed" data-k="c" contenteditable="true"><div>• Notlarım nerede saklanıyor?</div></div><div class="n ed" data-k="n" contenteditable="true"><div>Notların yalnızca bu tarayıcıda (localStorage) saklanır. <b>Tarayıcı geçmişini veya site verilerini temizlersen notların silinir.</b> Soldaki “Yedek Al (.json)” ile düzenli yedek indir.</div></div></div><div class="sum"><b>ÖZET</b><div class="s ed" data-k="s" contenteditable="true"><div>Notların yalnızca bu tarayıcıda (localStorage) saklanır. Tarayıcı geçmişini veya site verilerini temizlersen notların silinir. json)” ile düzenli yedek indir.</div></div></div><div class="ft">1</div></div></div></main>
+<aside id="side"><button id="nn" style="width:100%" title="Yeni Not (Alt+N)">+ Yeni Not</button><div id="list"><div class="gh">Genel</div><div class="ni on" data-id="mxfxmssflq0h"><span>Hoş geldin</span><button class="x" data-del="mxfxmssflq0h" title="Sil">×</button></div></div>
+<div style="margin-top:16px;display:flex;flex-direction:column;gap:6px"><button id="bk" title="Yedek Al (Alt+Y)">Yedek Al (.json)</button><button id="rs">Yedek Yükle</button></div></aside>
+<main><div id="tabs"><button class="tab on" data-p="0">Sayfa 1</button><button id="np" title="Yeni Sayfa (Alt+S)">+ Yeni Sayfa</button><span class="fl"><span class="bar"><i id="bi" style="width: 15%;"></i></span><span id="bt">A4 Doluluk: %15</span></span></div><div id="wrap"><div id="sheet" class="sheet"><div class="hd2"><input class="ti" value="Hoş geldin" placeholder="Başlık"><input class="ct" list="cats" value="Genel" placeholder="Ders / Kategori"><input class="dt" type="date" value="2026-12-09"><span class="pgn">Sayfa 1/1</span></div><div class="grid"><div class="lab">İpuçları &amp; Sorular</div><div class="lab">Notlar</div><div class="c ed" data-k="c" contenteditable="true"><div>• Notlarım nerede saklanıyor?</div><div><br></div><div>• Klavye kısayolları neler?</div></div><div class="n ed" data-k="n" contenteditable="true"><div>Notların yalnızca bu tarayıcıda (localStorage) saklanır. <b>Tarayıcı geçmişini veya site verilerini temizlersen notların silinir.</b> Soldaki “Yedek Al (.json)” ile düzenli yedek indir.</div><div>────────────────────</div><div><b>Klavye Kısayolları</b> (Mac’te Option = Alt):</div><div>• <b>Biçim:</b> Cmd/Ctrl + B / I / U (Kalın, İtalik, Altı çizili) · Alt + V (Vurgula)</div><div>• <b>Satır:</b> Alt + M (Madde) · Alt + O (Önemli) · Alt + Q (Soru) · <b>--- + Enter</b> veya Cmd/Ctrl+Shift+- (Çizgi)</div><div>• <b>Araçlar:</b> Alt + T (Saat) · Alt + G (Görsel) · Alt + K (Çizgili) · Alt + W (Oto Yazım) · Alt + D (Düzelt) · Alt + R (Dikte)</div><div>• <b>AI &amp; Çeviri:</b> Alt + 1 (Toparla) · Alt + 2 (Grupla) · Alt + 3 (Üret) · Alt + 4 (Özetle) · Alt + C (Çeviri)</div><div>• <b>Genel:</b> Alt + N (Yeni Not) · Alt + S (Yeni Sayfa) · Cmd/Ctrl+P (PDF) · Alt + Y (Yedek) · Alt + / (Tüm Kısayollar)</div></div></div><div class="sum"><b>ÖZET</b><div class="s ed" data-k="s" contenteditable="true"></div></div><div class="ft">1</div></div></div></main>
 </div>
 <div id="pr"></div>
 <div id="trw"><div class="trr"><b style="margin-right:auto">🌐 Çeviri</b><button id="tdir">EN → TR</button><button id="tx" title="Kapat">×</button></div>
@@ -85,13 +86,31 @@ button:hover{border-color:var(--acc)}button.on{background:var(--acc);color:#fff;
 <div id="pomo"><select id="pmode"><option value="25/5">25 / 5</option><option value="50/10">50 / 10</option></select><span id="pl">Çalışma</span><span id="pt">00:00</span><button id="pgo">Başlat</button><button id="prst">Sıfırla</button></div>
 <datalist id="cats"><option value="Genel"></option></datalist>
 <input type="file" id="fi" accept=".json,application/json" hidden=""><input type="file" id="fi2" accept="image/*" hidden="">
+<div id="kb"><div style="display:flex;justify-content:space-between;align-items:center"><b>⌨ Kısayollar <span style="color:var(--mut);font-weight:400">(Mac: Option = Alt)</span></b><button id="kbx" style="padding:1px 6px">×</button></div>
+<h4>Biçimlendirme</h4>
+<div><span>Kalın / İtalik / Altı çizili</span><kbd>Cmd/Ctrl + B / I / U</kbd></div>
+<div><span>Vurgula</span><kbd>Alt + V</kbd></div>
+<div><span>• Madde / ★ Önemli / ❓ Soru</span><kbd>Alt + M / O / Q</kbd></div>
+<div><span>── Çizgi (Manuel Grup)</span><kbd>--- + Enter</kbd></div>
+<div><span>── Çizgi (Alternatif)</span><kbd>Cmd/Ctrl + Shift + -</kbd></div>
+<div><span>⏱ Saat / 🖼 Görsel</span><kbd>Alt + T / G</kbd></div>
+<div><span>Çizgili Kağıt / Oto Yazım / Düzelt</span><kbd>Alt + K / W / D</kbd></div>
+<div><span>🎙 Dikte Başlat/Durdur</span><kbd>Alt + R</kbd></div>
+<h4>AI &amp; Araçlar</h4>
+<div><span>Toparla / Grupla / Üret / Özet</span><kbd>Alt + 1 / 2 / 3 / 4</kbd></div>
+<div><span>🌐 Çeviri / ⏱ Sayaç / ⏲ Pomodoro</span><kbd>Alt + C / 5 / 6</kbd></div>
+<h4>Not &amp; Görünüm</h4>
+<div><span>+ Yeni Not / + Yeni Sayfa</span><kbd>Alt + N / S</kbd></div>
+<div><span>PDF İndir / Yedek Al</span><kbd>Cmd/Ctrl+P / Alt+Y</kbd></div>
+<div><span>Çalışma Modu / Tablo / Kenar / Koyu</span><kbd>Alt + E / L / B / 0</kbd></div>
+<div><span>Bu pencere</span><kbd>Alt + /</kbd></div></div>
 <div id="toast" class="show">Önce önemli kelimeleri K / Vurgula ile işaretle</div>
 <script>
 const $=s=>document.getElementById(s),q=s=>document.querySelector('#sheet '+s);
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])),ea=s=>esc(s).replace(/"/g,'&quot;');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6),K='aysnotlar_v1',today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let D=(()=>{try{const d=JSON.parse(localStorage.getItem(K));if(d&&Array.isArray(d.notes)&&d.notes.length)return d}catch(e){}
-return{theme:'',cur:'',pg:0,notes:[{id:uid(),title:'Hoş geldin',cat:'Genel',u:Date.now(),pages:[{c:'<div>• Notlarım nerede saklanıyor?</div>',n:'<div>Notların yalnızca bu tarayıcıda (localStorage) saklanır. <b>Tarayıcı geçmişini veya site verilerini temizlersen notların silinir.</b> Soldaki “Yedek Al (.json)” ile düzenli yedek indir.</div>',s:''}]}]}})();
+return{theme:'',cur:'',pg:0,notes:[{id:uid(),title:'Hoş geldin',cat:'Genel',u:Date.now(),pages:[{c:'<div>• Notlarım nerede saklanıyor?</div><div><br></div><div>• Klavye kısayolları neler?</div>',n:'<div>Notların yalnızca bu tarayıcıda (localStorage) saklanır. <b>Tarayıcı geçmişini veya site verilerini temizlersen notların silinir.</b> Soldaki “Yedek Al (.json)” ile düzenli yedek indir.</div><div>────────────────────</div><div><b>Klavye Kısayolları</b> (Mac’te Option = Alt):</div><div>• <b>Biçim:</b> Cmd/Ctrl + B / I / U (Kalın, İtalik, Altı çizili) · Alt + V (Vurgula)</div><div>• <b>Satır:</b> Alt + M (Madde) · Alt + O (Önemli) · Alt + Q (Soru) · <b>--- + Enter</b> veya Cmd/Ctrl+Shift+- (Çizgi)</div><div>• <b>Araçlar:</b> Alt + T (Saat) · Alt + G (Görsel) · Alt + K (Çizgili) · Alt + W (Oto Yazım) · Alt + D (Düzelt) · Alt + R (Dikte)</div><div>• <b>AI &amp; Çeviri:</b> Alt + 1 (Toparla) · Alt + 2 (Grupla) · Alt + 3 (Üret) · Alt + 4 (Özetle) · Alt + C (Çeviri)</div><div>• <b>Genel:</b> Alt + N (Yeni Not) · Alt + S (Yeni Sayfa) · Cmd/Ctrl+P (PDF) · Alt + Y (Yedek) · Alt + / (Tüm Kısayollar)</div>',s:''}]}]}})();
 const N=()=>D.notes.find(n=>n.id===D.cur)||(D.cur=D.notes[0].id,D.notes[0]);
 const P=()=>{const n=N();if(!n.pages[D.pg])D.pg=0;return n.pages[D.pg]};
 let st,ed=null,autoOn=D.auto!==false;
@@ -100,7 +119,7 @@ function toast(t){const e=$('toast');e.textContent=t;e.className='show';clearTim
 function sheet(i,e){const n=N();if(!n.date)n.date=today();const p=n.pages[i],ce=e?' contenteditable="true"':'',ro=e?'':' readonly';
 return `<div class="hd2"><input class="ti" value="${ea(n.title)}" placeholder="Başlık"${ro}><input class="ct" list="cats" value="${ea(n.cat)}" placeholder="Ders / Kategori"${ro}><input class="dt" type="date" value="${n.date}"${ro}><span class="pgn">Sayfa ${i+1}/${n.pages.length}</span></div><div class="grid"><div class="lab">İpuçları &amp; Sorular</div><div class="lab">Notlar</div><div class="c ed" data-k="c"${ce}>${p.c}</div><div class="n ed" data-k="n"${ce}>${p.n}</div></div><div class="sum"><b>ÖZET</b><div class="s ed" data-k="s"${ce}>${p.s}</div></div><div class="ft">${i+1}</div>`}
 function render(){document.documentElement.classList.toggle('dark',D.theme==='dark');ed=null;const n=N();
-$('tabs').innerHTML=n.pages.map((_,i)=>`<button class="tab${i===D.pg?' on':''}" data-p="${i}">Sayfa ${i+1}</button>`).join('')+'<button id="np">+ Yeni Sayfa</button><span class="fl"><span class="bar"><i id="bi"></i></span><span id="bt"></span></span>';
+$('tabs').innerHTML=n.pages.map((_,i)=>`<button class="tab${i===D.pg?' on':''}" data-p="${i}">Sayfa ${i+1}</button>`).join('')+'<button id="np" title="Yeni Sayfa (Alt+S)">+ Yeni Sayfa</button><span class="fl"><span class="bar"><i id="bi"></i></span><span id="bt"></span></span>';
 $('sheet').innerHTML=sheet(D.pg,true);side();bar()}
 function side(){const g={};D.notes.forEach(n=>(g[n.cat||'Diğer']=g[n.cat||'Diğer']||[]).push(n));
 $('list').innerHTML=Object.keys(g).sort((a,b)=>a.localeCompare(b,'tr')).map(c=>`<div class="gh">${esc(c)}</div>`+g[c].map(n=>`<div class="ni${n.id===D.cur?' on':''}" data-id="${n.id}"><span>${esc(n.title||'Başlıksız')}</span><button class="x" data-del="${n.id}" title="Sil">×</button></div>`).join('')).join('');
@@ -133,9 +152,14 @@ if(t.classList.contains('ti')){N().title=t.value;side();save();return}
 if(t.classList.contains('ct')){N().cat=t.value;side();save();return}
 if(t.classList.contains('dt')){N().date=t.value;save();return}
 if(!t.dataset.k)return;autoFix(e);P()[t.dataset.k]=t.innerHTML;if(t.dataset.k==='n')fit();bar();save()});
-$('sheet').addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.shiftKey||!t.dataset||!t.dataset.k)return;
+const addSep=()=>{const tgt=ed&&document.body.contains(ed)?ed:q('.n');tgt.focus();document.execCommand('insertHTML',false,'<div>────────────────────</div><div><br></div>');tgt.dispatchEvent(new Event('input',{bubbles:true}))};
+$('sheet').addEventListener('keydown',e=>{const t=e.target;if(!t.dataset||!t.dataset.k)return;
+if((e.metaKey||e.ctrlKey)&&e.shiftKey&&(e.key==='-'||e.key==='_'||e.code==='Minus')){e.preventDefault();ed=t;addSep();return}
+if(e.key!=='Enter'||e.shiftKey)return;
 const s=getSelection();let b=s.anchorNode;while(b&&b.parentNode!==t)b=b.parentNode;if(!b)return;
-const x=b.textContent,m=x.match(/^(•|-|(\d+)\.)\s/);if(!m)return;e.preventDefault();
+const x=b.textContent;
+if(x.trim()==='---'){e.preventDefault();const r=document.createRange();if(b.nodeType===3){b.data='────────────────────';r.setStart(b,20)}else{b.textContent='────────────────────';r.selectNodeContents(b);r.collapse(false)}s.removeAllRanges();s.addRange(r);document.execCommand('insertParagraph');t.dispatchEvent(new Event('input',{bubbles:true}));return}
+const m=x.match(/^(•|-|(\d+)\.)\s/);if(!m)return;e.preventDefault();
 if(x.trim()===m[0].trim()){if(b.nodeType===3)b.data='';else b.innerHTML='<br>';t.dispatchEvent(new Event('input',{bubbles:true}));return}
 document.execCommand('insertParagraph');document.execCommand('insertText',false,m[2]?(+m[2]+1)+'. ':m[1]+' ')});
 function readImg(f){const r=new FileReader();r.onload=()=>{(ed&&document.body.contains(ed)?ed:q('.n')).focus();document.execCommand('insertImage',false,r.result)};r.readAsDataURL(f)}
@@ -148,7 +172,7 @@ $('fb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 if(b.dataset.t)return ins(b.dataset.t);if(b.dataset.ai)return runAi(b.dataset.ai);
 if(a==='bold'||a==='italic'||a==='underline')document.execCommand(a);
 else if(a==='hl')document.execCommand('hiliteColor',false,'#ffe58a');
-else if(a==='time')ins('['+(ls.run||ls.ms>0?Math.floor(lel()/60000)+'. dk':new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))+'] ');
+else if(a==='sep')addSep();else if(a==='time')ins('['+(ls.run||ls.ms>0?Math.floor(lel()/60000)+'. dk':new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}))+'] ');
 else if(a==='img')$('fi2').click();
 else if(a==='ruled')document.body.classList.toggle('ruled');
 else if(a==='auto'){autoOn=!autoOn;D.auto=autoOn;b.classList.toggle('on',autoOn);save()}
@@ -163,6 +187,13 @@ $('bStudy').onclick=e=>e.target.classList.toggle('on',document.body.classList.to
 $('bTbl').onclick=e=>e.target.classList.toggle('on',document.body.classList.toggle('tbl'));
 $('bDark').onclick=()=>{D.theme=D.theme==='dark'?'':'dark';document.documentElement.classList.toggle('dark',D.theme==='dark');save()};
 $('bPomo').onclick=()=>$('pomo').classList.toggle('show');
+$('bKb').onclick=()=>$('kb').classList.toggle('show');
+$('kbx').onclick=()=>$('kb').classList.remove('show');
+const ACT={KeyV:'[data-a=hl]',KeyM:'[data-t="• "]',KeyO:'[data-t="★ "]',KeyQ:'[data-t="❓ "]',KeyT:'[data-a=time]',KeyG:'[data-a=img]',KeyK:'[data-a=ruled]',KeyW:'[data-a=auto]',KeyD:'[data-a=fix]',KeyR:'[data-a=mic]',KeyC:'[data-a=tr]',Digit1:'[data-ai=toparla]',Digit2:'[data-ai=grupla]',Digit3:'[data-ai=uret]',Digit4:'[data-ai=ozet]',KeyN:'#nn',KeyS:'#np',KeyY:'#bk',KeyP:'#bPdf',KeyE:'#bStudy',KeyL:'#bTbl',KeyB:'#bSb',Digit5:'#bLsn',Digit6:'#bPomo',Digit0:'#bDark',Slash:'#bKb'};
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'){$('kb').classList.remove('show');return}
+if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.code==='KeyP'){e.preventDefault();pdf();return}
+if(e.altKey&&!e.ctrlKey&&!e.metaKey&&ACT[e.code]){e.preventDefault();const el=document.querySelector(ACT[e.code]);if(el)el.click()}});
 addEventListener('resize',bar);
 /* PDF */
 function pdf(){const n=N();$('pr').innerHTML=n.pages.map((_,i)=>`<div class="sheet">${sheet(i,false)}</div>`).join('');document.body.classList.add('pr');
